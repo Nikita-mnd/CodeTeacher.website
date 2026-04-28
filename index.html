@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeTeacher — обучение коду</title>
+    <style>
+        :root { --primary: #00ff88; --dark: #1a1a1a; --darker: #111; --light: #f0f0f0; --gray: #333; --accent: #00ccff; --wrong: #ff4757; --spacing-md: 1rem; --spacing-lg: 2rem; --radius: 20px; --transition: 0.2s ease; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--dark); color: var(--light); margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; line-height: 1.6; }
+        header { background: var(--darker); padding: var(--spacing-md) var(--spacing-lg); display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .logo { font-size: 1.6rem; font-weight: bold; color: var(--primary); letter-spacing: -0.5px; }
+        .nav-group { display: flex; align-items: center; gap: var(--spacing-md); }
+        nav button { background: none; border: none; color: var(--light); font-size: 1rem; cursor: pointer; padding: 0.6rem 1.2rem; border-radius: 30px; transition: var(--transition); font-weight: 500; }
+        nav button:hover, nav button.active { background: var(--primary); color: var(--darker); font-weight: bold; transform: translateY(-1px); }
+        .user-panel { display: flex; align-items: center; gap: 0.8rem; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        .user-name { color: var(--primary); font-weight: 500; font-size: 0.95rem; }
+        .btn-logout { background: transparent; border: 1px solid var(--wrong); color: var(--wrong); padding: 0.4rem 1rem; border-radius: 20px; cursor: pointer; transition: var(--transition); font-size: 0.9rem; }
+        .btn-logout:hover { background: var(--wrong); color: #fff; }
+        main { padding: 0; flex: 1; width: 100%; }
+        .section { display: none; animation: fadeIn 0.3s ease-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--spacing-lg); }
+        .section-title { text-align: center; font-size: 2.2rem; color: var(--primary); margin-bottom: 2rem; }
+        .hero { text-align: center; padding: 5rem 1rem; background: linear-gradient(135deg, var(--dark) 0%, #0f2f1f 100%); border-bottom: 1px solid var(--gray); }
+        .hero h1 { font-size: 3.5rem; color: var(--primary); margin-bottom: 1rem; text-shadow: 0 0 20px rgba(0,255,136,0.3); }
+        .hero p { font-size: 1.3rem; color: #aaa; max-width: 700px; margin: 0 auto 2rem; }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        .btn-start, .btn-secondary { padding: 14px 40px; font-weight: bold; cursor: pointer; border-radius: 40px; font-size: 1.2rem; transition: var(--transition); }
+        .btn-start { background: var(--primary); border: none; box-shadow: 0 4px 12px rgba(0,255,136,0.3); }
+        .btn-start:hover { transform: scale(1.05); background: #33ffaa; }
+        .btn-secondary { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-secondary:hover { background: var(--primary); color: var(--darker); }
+        .benefits-section, .stats-section, .top-reviews-section { padding: 4rem 1rem; background: var(--darker); }
+        .stats-section { background: linear-gradient(135deg, #0f2f1f 0%, var(--dark) 100%); }
+        .benefits-grid, .stats-grid, .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .stats-grid { text-align: center; }
+        .benefit-card { background: var(--dark); padding: 2rem; border-radius: var(--radius); transition: var(--transition); text-align: center; border: 1px solid var(--gray); }
+        .benefit-card:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,255,136,0.15); }
+        .benefit-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .benefit-card h3 { color: var(--primary); margin-bottom: 0.5rem; }
+        .stat-item h3 { font-size: 2.8rem; color: var(--primary); margin: 0 0 0.5rem; }
+        #levels, #lessons, #profile, #reviews, #admin { padding: var(--spacing-lg) 1rem; }
+        .levels-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .progress-info { margin-left: auto; background: var(--gray); padding: 6px 14px; border-radius: 30px; font-size: 0.9rem; color: #ccc; }
+        .reset-progress-btn { background: none; border: 1px solid #555; color: #aaa; padding: 4px 12px; border-radius: 20px; cursor: pointer; transition: var(--transition); }
+        .reset-progress-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .topic-section { margin-bottom: 2.5rem; }
+        .topic-title { color: var(--primary); margin-bottom: 1rem; font-size: 1.4rem; border-bottom: 1px solid var(--gray); padding-bottom: 0.5rem; }
+        .levels-row { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 12px; padding: 0.8rem 0.2rem 1.5rem; scrollbar-width: thin; scrollbar-color: var(--primary) var(--darker); }
+        .levels-row::-webkit-scrollbar { height: 6px; }
+        .levels-row::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 6px; }
+        .level-circle { min-width: 52px; height: 52px; border-radius: 50%; background: #2a2a2a; display: flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; transition: var(--transition); border: 2px solid #3f3f3f; user-select: none; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+        .level-circle:hover { border-color: var(--primary); transform: scale(1.08); background: #3d3d3d; }
+        .level-circle.completed { background: var(--primary); color: var(--darker); border-color: #fff; box-shadow: 0 0 12px var(--primary); }
+        .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+        .lesson-card { background: #252525; padding: 1.5rem; border-radius: var(--radius); border-left: 6px solid var(--accent); transition: var(--transition); box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        .lesson-card:hover { background: #2e2e2e; transform: translateY(-2px); }
+        .lesson-card h3 { margin: 0 0 0.5rem; color: var(--accent); font-size: 1.2rem; }
+        .lesson-card p { margin: 0 0 0.8rem; color: #ddd; line-height: 1.6; font-size: 0.95rem; white-space: pre-wrap; }
+        .lesson-code { background: #111; color: var(--primary); padding: 2px 6px; border-radius: 4px; font-family: monospace; border: 1px solid #333; white-space: nowrap; }
+        .lesson-link { display: inline-block; margin-top: 0.5rem; color: #00ccff; text-decoration: none; font-weight: 500; transition: 0.2s; border-bottom: 1px dashed #00ccff; }
+        .lesson-link:hover { color: var(--primary); border-bottom-color: var(--primary); }
+        .profile-container, .reviews-container, .admin-container { max-width: 900px; margin: 0 auto; background: var(--darker); padding: 2rem; border-radius: var(--radius); border: 1px solid var(--gray); }
+        .profile-header { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--gray); }
+        .profile-avatar-large { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+        .profile-info h2 { margin: 0 0 0.3rem; color: var(--primary); font-size: 1.8rem; }
+        .profile-info .email { color: #888; font-size: 0.95rem; }
+        .reg-date { font-size: 0.85rem; color: #aaa; margin-top: 0.5rem; }
+        .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; text-align: center; }
+        .stat-box { background: var(--dark); padding: 1rem; border-radius: 12px; border: 1px solid var(--gray); }
+        .stat-box .value { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .stat-box .label { font-size: 0.85rem; color: #888; }
+        .avatar-section h3 { margin: 0 0 1rem; color: var(--primary); }
+        .avatar-upload-box { background: #222; padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--gray); text-align: center; margin-bottom: 1.5rem; }
+        .avatar-upload-input { display: none; }
+        .upload-label { cursor: pointer; color: var(--accent); font-weight: 500; transition: 0.2s; }
+        .upload-label:hover { color: var(--primary); }
+        .avatar-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin: 0.5rem auto; display: none; }
+        .upload-btn { background: var(--primary); color: var(--darker); border: none; padding: 0.6rem 1.5rem; border-radius: 20px; cursor: pointer; font-weight: bold; margin-top: 0.5rem; display: none; }
+        .upload-btn:hover { background: #33ffaa; }
+        .avatar-options { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+        .avatar-option { cursor: pointer; transition: var(--transition); text-align: center; }
+        .avatar-option:hover { transform: scale(1.05); }
+        .avatar-option input { display: none; }
+        .avatar-option img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid transparent; transition: var(--transition); }
+        .avatar-option input:checked + img { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,255,136,0.3); }
+        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .achievement-card { background: var(--dark); padding: 1rem; border-radius: 12px; border: 2px solid var(--gray); text-align: center; transition: 0.3s; position: relative; overflow: hidden; }
+        .achievement-card.unlocked { border-color: #ffd700; background: linear-gradient(135deg, #222 0%, #332200 100%); box-shadow: 0 0 12px rgba(255,215,0,0.2); }
+        .achievement-card.locked { opacity: 0.6; }
+        .achievement-icon { font-size: 2.5rem; margin-bottom: 0.5rem; filter: grayscale(100%); transition: 0.3s; }
+        .achievement-card.unlocked .achievement-icon { filter: grayscale(0%); }
+        .achievement-name { font-weight: bold; color: var(--primary); margin-bottom: 0.3rem; font-size: 0.95rem; }
+        .achievement-desc { font-size: 0.8rem; color: #888; margin-bottom: 0.5rem; }
+        .achievement-progress { height: 4px; background: #333; border-radius: 2px; overflow: hidden; }
+        .achievement-progress-bar { height: 100%; background: #ffd700; transition: 0.3s; }
+        .achievement-status { font-size: 0.75rem; margin-top: 0.5rem; color: #ffd700; font-weight: bold; }
+        .achievement-status.locked-text { color: #666; }
+        .public-profile-banner { background: #222; padding: 1rem; border-radius: 10px; text-align: center; margin-bottom: 1.5rem; color: #aaa; border: 1px dashed var(--gray); }
+        .back-to-profile { margin-top: 1rem; background: var(--accent); color: #000; border: none; padding: 0.8rem 1.5rem; border-radius: 20px; cursor: pointer; font-weight: 500; width: 100%; }
+        .back-to-profile:hover { background: #00e6ff; }
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--dark); border-radius: 8px; overflow: hidden; }
+        .admin-table th, .admin-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--gray); }
+        .admin-table th { background: #222; color: var(--primary); font-weight: 600; }
+        .admin-table tr:hover { background: #2a2a2a; }
+        .admin-table img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .admin-btn { background: var(--wrong); color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .admin-btn:hover { background: #ff3344; }
+        .admin-loading { text-align: center; color: #888; padding: 2rem; }
+        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 1rem; }
+        .auth-box { background: var(--darker); padding: 2rem; border-radius: 24px; width: 100%; max-width: 420px; border: 1px solid #444; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+        .auth-tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid #444; }
+        .auth-tab { flex: 1; padding: 0.8rem; background: none; border: none; color: #888; font-size: 1.1rem; cursor: pointer; transition: var(--transition); font-weight: 500; border-bottom: 2px solid transparent; }
+        .auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .auth-form { display: none; flex-direction: column; gap: 1rem; }
+        .auth-form.active { display: flex; }
+        .auth-input { background: #222; border: 1px solid #444; color: var(--light); padding: 0.9rem 1rem; border-radius: 12px; font-size: 1rem; outline: none; transition: var(--transition); }
+        .auth-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0,255,136,0.1); }
+        .auth-btn { background: var(--primary); color: var(--darker); border: none; padding: 0.9rem; border-radius: 12px; font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: var(--transition); margin-top: 0.5rem; }
+        .auth-btn:hover { background: #33ffaa; transform: scale(1.02); }
+        .auth-error { color: var(--wrong); font-size: 0.9rem; min-height: 1.2rem; }
+        .guest-btn { background: var(--primary); color: var(--darker); border: none; padding: 0.9rem; border-radius: 12px; font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: var(--transition); margin-top: 0.5rem; width: 100%; text-align: center; }
+        .guest-btn:hover { background: #33ffaa; transform: scale(1.02); }
+        .guest-warning { text-align: center; color: #ffaa00; font-size: 0.85rem; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px dashed #444; line-height: 1.4; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; }
+        .modal-content { background: var(--darker); padding: 2rem; border-radius: 24px; width: 100%; max-width: 520px; border: 1px solid #444; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .close-btn { position: absolute; top: 14px; right: 18px; font-size: 1.6rem; cursor: pointer; color: #888; transition: var(--transition); }
+        .close-btn:hover { color: var(--primary); }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1.5rem 0; }
+        .option-btn { padding: 14px 12px; background: #2c2c2c; border: 1px solid #4a4a4a; color: white; cursor: pointer; border-radius: 16px; transition: var(--transition); font-size: 1rem; font-weight: 500; text-align: left; }
+        .option-btn:hover:not(:disabled) { background: #3f3f3f; border-color: var(--accent); }
+        .option-btn.correct { background: var(--primary); color: #000; border-color: #fff; }
+        .option-btn.wrong { background: var(--wrong); border-color: #ff8a8a; }
+        .option-btn:disabled { opacity: 0.7; cursor: default; }
+        #quiz-feedback { font-size: 1rem; margin: 0.5rem 0 1rem; min-height: 2.4rem; line-height: 1.5; }
+        .nav-arrows { display: flex; gap: 10px; margin-top: 1rem; }
+        .nav-btn, .restart-btn { padding: 12px; border-radius: 30px; cursor: pointer; font-size: 1rem; font-weight: 500; transition: var(--transition); border: 1px solid #4a4a4a; background: #2a2a2a; color: var(--light); }
+        .nav-btn { flex: 1; }
+        .restart-btn { flex: 0 0 auto; padding: 12px 16px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+        .nav-btn:hover:not(:disabled), .restart-btn:hover:not(:disabled) { background: var(--accent); color: #000; border-color: var(--accent); }
+        .nav-btn:disabled, .restart-btn:disabled { opacity: 0.3; cursor: default; }
+        .review-form { margin-bottom: 2rem; background: var(--dark); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--gray); }
+        .review-input { width: 100%; background: #222; border: 1px solid #444; color: var(--light); padding: 0.8rem; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; outline: none; resize: vertical; min-height: 80px; }
+        .review-input:focus { border-color: var(--primary); }
+        .rating-select { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .rating-btn { background: #222; border: 1px solid #444; color: #ffd700; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; transition: var(--transition); }
+        .rating-btn:hover, .rating-btn.active { background: #ffd700; color: #000; }
+        .review-card { margin-bottom: 1.5rem; padding: 1.5rem; background: var(--dark); border-radius: 12px; border-left: 4px solid var(--accent); }
+        .review-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; }
+        .review-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        .review-nick { font-weight: bold; color: var(--primary); text-decoration: none; }
+        .clickable-user { cursor: pointer; transition: 0.2s; }
+        .clickable-user:hover { color: var(--accent); transform: scale(1.05); }
+        .review-date { color: #666; font-size: 0.8rem; margin-left: auto; }
+        .review-text { color: #ddd; line-height: 1.5; }
+        .review-stars { color: #ffd700; margin-top: 0.5rem; font-size: 1.1rem; }
+        .guest-prompt { text-align: center; padding: 2rem; background: var(--dark); border-radius: 12px; border: 1px dashed var(--gray); color: #aaa; }
+        .guest-prompt a { color: var(--primary); cursor: pointer; }
+        .site-footer { background: var(--darker); border-top: 1px solid var(--gray); padding: 2rem 1rem; text-align: center; margin-top: auto; }
+        .footer-content { max-width: 1300px; margin: 0 auto; }
+        .footer-logo { font-size: 1.4rem; font-weight: bold; color: var(--primary); margin-bottom: 0.5rem; }
+        .footer-desc { color: #888; margin-bottom: 1.5rem; font-size: 0.95rem; }
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .social-btn { color: #aaa; text-decoration: none; font-weight: 500; transition: var(--transition); padding: 6px 14px; border-radius: 20px; }
+        .social-btn:hover { color: var(--darker); background: var(--primary); transform: translateY(-2px); }
+        .footer-copy { color: #555; font-size: 0.85rem; }
+        @media (max-width: 768px) { .hero h1 { font-size: 2.4rem; } .hero p { font-size: 1.1rem; } .section-title { font-size: 1.8rem; } .options-grid { grid-template-columns: 1fr; } .nav-group { flex-direction: column; align-items: flex-end; gap: 0.5rem; } .profile-stats { grid-template-columns: 1fr; } .admin-table { display: block; overflow-x: auto; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">CodeTeacher_</div>
+    <div class="nav-group">
+        <nav>
+            <button onclick="showSection('home')" class="active" id="btn-home">Главная</button>
+            <button onclick="showSection('levels')" id="btn-levels">Уровни</button>
+            <button onclick="showSection('lessons')" id="btn-lessons">Уроки</button>
+            <button onclick="showSection('reviews')" id="btn-reviews">Отзывы</button>
+            <button onclick="showSection('profile')" id="btn-profile">Профиль</button>
+            <button onclick="showSection('admin')" id="btn-admin" style="display:none;">🛡️ Админ</button>
+        </nav>
+        <div id="user-panel" class="user-panel" style="display: none;">
+            <img id="user-avatar-small" src="" alt="Avatar" class="user-avatar">
+            <span id="user-display-name" class="user-name"></span>
+            <button class="btn-logout" onclick="logoutUser()">Выйти</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section id="home" class="section active">
+        <div class="hero"><h1>код — это просто</h1><p>CodeTeacher — 200 практических задач по веб-разработке. Начни свой путь в программировании прямо сейчас!</p><div class="hero-buttons"><button class="btn-start" onclick="showSection('levels')">🚀 Начать обучение</button><button class="btn-secondary" onclick="showSection('lessons')">📚 Смотреть уроки</button></div></div>
+        <div class="benefits-section"><div class="container"><h2 class="section-title">Почему программирование?</h2><div class="benefits-grid"><div class="benefit-card"><div class="benefit-icon">💰</div><h3>Высокая зарплата</h3><p>Разработчики — одни из самых высокооплачиваемых специалистов</p></div><div class="benefit-card"><div class="benefit-icon">🌍</div><h3>Удалённая работа</h3><p>Свобода выбора места и графика работы</p></div><div class="benefit-card"><div class="benefit-icon">🚀</div><h3>Быстрый рост</h3><p>Вырасти от новичка до middle за 1-2 года</p></div><div class="benefit-card"><div class="benefit-icon">🎨</div><h3>Творчество</h3><p>Создавай сайты и сервисы своими руками</p></div><div class="benefit-card"><div class="benefit-icon">📈</div><h3>Востребованность</h3><p>IT-специалисты нужны везде и всегда</p></div><div class="benefit-card"><div class="benefit-icon">🧠</div><h3>Развитие мышления</h3><p>Логика, структура и решение сложных задач</p></div></div></div></div>
+        <div class="stats-section"><div class="container"><h2 class="section-title">Популярность IT</h2><div class="stats-grid"><div class="stat-item"><h3>26.9 млн</h3><p>разработчиков в мире</p></div><div class="stat-item"><h3>4.4 млн</h3><p>вакансий ежегодно</p></div><div class="stat-item"><h3>73%</h3><p>компаний ищут кадры</p></div><div class="stat-item"><h3>Top 5</h3><p>профессий по Forbes</p></div></div></div></div>
+        <div class="top-reviews-section"><div class="container"><h2 class="section-title">Лучшие отзывы</h2><div id="home-reviews-list" class="reviews-grid"></div></div></div>
+    </section>
+    <section id="levels" class="section"><div class="container"><div class="levels-header"><h2>Уровни 1–200</h2><div class="progress-info" id="progressDisplay">0/200 пройдено</div><button class="reset-progress-btn" onclick="resetProgress()">сбросить</button></div><p style="color:#9f9f9f; margin-top:-5px; margin-bottom:1rem;">Выберите уровень по теме</p><div id="levels-grouped-wrapper"></div></div></section>
+    <section id="lessons" class="section"><div class="container"><h2>Материалы</h2><p style="color:#aaa;">Развёрнутые объяснения и видео-уроки ко всем темам</p><div id="lessons-wrapper" class="lessons-grid"></div></div></section>
+    <section id="reviews" class="section"><div class="container reviews-container"><h2 class="section-title">Отзывы учеников</h2><div id="review-form-container"></div><div id="reviews-list"></div></div></section>
+    <section id="profile" class="section"><div class="container"><div class="profile-container">
+        <div id="public-profile-banner" class="public-profile-banner" style="display:none;">Вы просматриваете профиль другого пользователя.</div>
+        <div class="profile-header"><img id="profile-avatar-large" src="" alt="Avatar" class="profile-avatar-large"><div class="profile-info"><h2 id="profile-nickname">@nickname</h2><div class="email" id="profile-email">email@example.com</div><div id="reg-date-display" class="reg-date"></div></div></div>
+        <div id="my-profile-data">
+            <div class="profile-stats"><div class="stat-box"><div class="value" id="stat-completed">0</div><div class="label">Пройдено</div></div><div class="stat-box"><div class="value">200</div><div class="label">Всего уровней</div></div><div class="stat-box"><div class="value" id="stat-percent">0%</div><div class="label">Прогресс</div></div></div>
+            <div class="avatar-section">
+                <h3>🖼️ Аватар профиля</h3>
+                <div class="avatar-upload-box">
+                    <img id="avatar-preview" class="avatar-preview" alt="Preview">
+                    <div>
+                        <input type="file" id="avatar-upload" class="avatar-upload-input" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <label for="avatar-upload" class="upload-label">📁 Выбрать фото с устройства</label>
+                        <br><button id="upload-btn" class="upload-btn" onclick="handleFileUpload()">💾 Загрузить</button>
+                    </div>
+                </div>
+                <p style="text-align:center; color:#888; margin:0.5rem 0;">Или выберите готовый:</p>
+                <div class="avatar-options">
+                    <label class="avatar-option"><input type="radio" name="avatar" value="default" onchange="changeAvatar('default')"><img src="https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128" alt="Default"><span class="avatar-label">Default</span></label>
+                    <label class="avatar-option"><input type="radio" name="avatar" value="avatar1" onchange="changeAvatar('avatar1')"><img src="https://i.pravatar.cc/150?img=12" alt="A1"><span class="avatar-label">A1</span></label>
+                    <label class="avatar-option"><input type="radio" name="avatar" value="avatar2" onchange="changeAvatar('avatar2')"><img src="https://i.pravatar.cc/150?img=33" alt="A2"><span class="avatar-label">A2</span></label>
+                    <label class="avatar-option"><input type="radio" name="avatar" value="avatar3" onchange="changeAvatar('avatar3')"><img src="https://i.pravatar.cc/150?img=59" alt="A3"><span class="avatar-label">A3</span></label>
+                </div>
+            </div>
+            <div id="achievements-container"></div>
+        </div>
+        <button id="btn-return-profile" class="back-to-profile" style="display:none;" onclick="showMyProfile()">← Вернуться к моему профилю</button>
+    </div></div></section>
+
+    <!-- 🛡️ ADMIN SECTION -->
+    <section id="admin" class="section"><div class="container admin-container">
+        <h2 class="section-title">🛡️ Админ-панель</h2>
+        <div id="admin-stats" class="stats-grid admin-loading">Загрузка статистики...</div>
+        <div style="margin-top: 2rem;">
+            <h3 style="color:var(--primary);">👥 Пользователи</h3>
+            <div id="admin-users" class="admin-loading">Загрузка...</div>
+        </div>
+        <div style="margin-top: 2rem;">
+            <h3 style="color:var(--primary);">💬 Управление отзывами</h3>
+            <div id="admin-reviews" class="admin-loading">Загрузка...</div>
+        </div>
+    </div></section>
+</main>
+
+<footer class="site-footer"><div class="footer-content"><div class="footer-logo">CodeTeacher_</div><p class="footer-desc">Учим код играючи. 200 практических задач для старта.</p><div class="social-links"><a href="https://youtube.com" target="_blank" class="social-btn">YouTube</a><a href="https://t.me/" target="_blank" class="social-btn">Telegram</a><a href="https://tiktok.com" target="_blank" class="social-btn">TikTok</a><a href="https://instagram.com" target="_blank" class="social-btn">Instagram</a></div><p class="footer-copy">&copy; 2024 CodeTeacher. Все права защищены.</p></div></footer>
+
+<div id="auth-overlay" class="auth-overlay"><div class="auth-box"><div class="auth-tabs"><button class="auth-tab active" onclick="switchAuthTab('login')">Вход</button><button class="auth-tab" onclick="switchAuthTab('register')">Регистрация</button></div><form id="login-form" class="auth-form active" onsubmit="handleLogin(event)"><p style="color:#aaa; margin-bottom:0.5rem; font-size:0.9rem;">Никнейм или Email</p><input type="text" id="login-identifier" class="auth-input" placeholder="Никнейм или Email" required><input type="password" id="login-password" class="auth-input" placeholder="Пароль" required><div id="login-error" class="auth-error"></div><button type="submit" class="auth-btn">Войти</button></form><form id="register-form" class="auth-form" onsubmit="handleRegister(event)"><p style="color:#aaa; margin-bottom:0.5rem; font-size:0.9rem;">Создайте аккаунт</p><input type="text" id="register-nickname" class="auth-input" placeholder="Никнейм (3-20, a-z 0-9 _)" pattern="[a-zA-Z0-9_]{3,20}" required><input type="email" id="register-email" class="auth-input" placeholder="Email" required><input type="password" id="register-password" class="auth-input" placeholder="Пароль (мин. 6)" required><input type="password" id="register-confirm" class="auth-input" placeholder="Повторите пароль" required><div id="register-error" class="auth-error"></div><button type="submit" class="auth-btn">Зарегистрироваться</button></form><button class="guest-btn" onclick="enterAsGuest()">👤 Зайти в режиме гостя</button><div class="guest-warning">⚠️ В режиме гостя прогресс сохраняется только в текущем браузере.<br>При очистке кэша или входе с другого устройства данные будут потеряны.</div></div></div>
+
+<div class="modal-overlay" id="quiz-modal"><div class="modal-content"><span class="close-btn" onclick="closeModal()">&times;</span><h2 id="quiz-title" style="margin-top:0;">Уровень X</h2><p id="quiz-question" style="font-size:1.2rem;"></p><div class="options-grid" id="quiz-options"></div><p id="quiz-feedback"></p><div class="nav-arrows"><button class="nav-btn" id="prev-btn" onclick="navigateLevel(-1)">← назад</button><button class="restart-btn" id="restart-btn" onclick="restartCurrentLevel()">↻ заново</button><button class="nav-btn" id="next-btn" onclick="navigateLevel(1)">вперёд →</button></div></div></div>
+
+<script>
+    (function() {
+        "use strict";
+        const API_URL = 'http://localhost:3000/api';
+        const BASE_URL = API_URL.replace('/api', '');
+        const TOTAL_QUESTIONS = 200;
+        let questions = [];
+        let currentLevelIndex = 0, answered = false, completedLevels = new Array(TOTAL_QUESTIONS).fill(false), currentUser = null;
+        const SESSION_KEY = 'ct_session';
+        const levelsWrapper = document.getElementById('levels-grouped-wrapper');
+        const lessonsWrapper = document.getElementById('lessons-wrapper');
+        const modal = document.getElementById('quiz-modal');
+        const quizTitle = document.getElementById('quiz-title');
+        const quizQuestion = document.getElementById('quiz-question');
+        const quizOptions = document.getElementById('quiz-options');
+        const quizFeedback = document.getElementById('quiz-feedback');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const authOverlay = document.getElementById('auth-overlay');
+        const userPanel = document.getElementById('user-panel');
+        const userDisplayName = document.getElementById('user-display-name');
+        const userAvatarSmall = document.getElementById('user-avatar-small');
+        const profileNickname = document.getElementById('profile-nickname');
+        const profileEmail = document.getElementById('profile-email');
+        const profileAvatarLarge = document.getElementById('profile-avatar-large');
+        const statCompleted = document.getElementById('stat-completed');
+        const statPercent = document.getElementById('stat-percent');
+        const btnProfile = document.getElementById('btn-profile');
+        const btnAdmin = document.getElementById('btn-admin');
+        const myProfileData = document.getElementById('my-profile-data');
+        const publicBanner = document.getElementById('public-profile-banner');
+        const btnReturn = document.getElementById('btn-return-profile');
+        const avatarPreview = document.getElementById('avatar-preview');
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileInput = document.getElementById('avatar-upload');
+
+        async function loadQuestions() {
+            try {
+                const res = await fetch('questions.json');
+                if (!res.ok) throw new Error('Не удалось загрузить вопросы');
+                questions = await res.json();
+                return true;
+            } catch (e) {
+                document.body.innerHTML = '<h1 style="color:#ff4757;padding:2rem;text-align:center;">Ошибка: не найден questions.json. Запустите через Live Server.</h1>';
+                return false;
+            }
+        }
+
+        function formatLessonText(text) {
+            if (!text) return "";
+            let safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            safe = safe.replace(/`([^`]+)`/g, '<code class="lesson-code">$1</code>');
+            safe = safe.replace(/https?:\/\/[^\s]+/g, '<a href="$&" target="_blank" class="lesson-link">📺 Смотреть видео-урок</a>');
+            return safe;
+        }
+        function getAvatarUrl(n) {
+            if (!n) return "https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128";
+            if (n.startsWith('uploads/')) return BASE_URL + '/' + n;
+            const m = { default: "https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128", avatar1: "https://i.pravatar.cc/150?img=12", avatar2: "https://i.pravatar.cc/150?img=33", avatar3: "https://i.pravatar.cc/150?img=59" };
+            return m[n] || m.default;
+        }
+
+        function calculateAchievements(levels) {
+            const ach = [];
+            const sections = [
+                { name: "HTML & CSS Основы", icon: "🌐", desc: "Пройди 50 уровней HTML/CSS", start: 0, end: 50 },
+                { name: "JavaScript Логика", icon: "⚡", desc: "Пройди 50 уровней JS", start: 50, end: 100 },
+                { name: "Advanced JS & DOM", icon: "🧩", desc: "Пройди 50 уровней Advanced JS", start: 100, end: 150 },
+                { name: "Web API & Инструменты", icon: "🚀", desc: "Пройди 50 уровней Web API", start: 150, end: 200 }
+            ];
+            sections.forEach(s => {
+                const count = levels.slice(s.start, s.end).filter(v => v).length;
+                ach.push({ name: s.name, icon: s.icon, desc: s.desc, completed: count >= 50, progress: count });
+            });
+            return ach;
+        }
+
+        async function checkSession() {
+            const raw = localStorage.getItem(SESSION_KEY);
+            if (raw) try { currentUser = JSON.parse(raw); } catch { currentUser = null; }
+            if (currentUser && currentUser.isGuest) {
+                completedLevels = JSON.parse(localStorage.getItem("ct_guest_progress") || "[]");
+                if (completedLevels.length !== TOTAL_QUESTIONS) completedLevels = new Array(TOTAL_QUESTIONS).fill(false);
+                showGuestUI();
+            } else if (currentUser && currentUser.token) {
+                await fetchProfile();
+                showLoggedInUI();
+            } else { authOverlay.style.display = "flex"; }
+            updateProgressDisplay(); renderLevelCircles(); renderLessons(); loadTopReviews(); loadReviews();
+            if (currentUser?.isAdmin) loadAdminData();
+        }
+        function showLoggedInUI() { authOverlay.style.display = "none"; userPanel.style.display = "flex"; userDisplayName.textContent = "@" + currentUser.nickname; userAvatarSmall.src = getAvatarUrl(currentUser.avatar); updateProfileUI(); btnProfile.style.display = "block"; if (currentUser.isAdmin) btnAdmin.style.display = "block"; }
+        function showGuestUI() { authOverlay.style.display = "none"; userPanel.style.display = "flex"; userDisplayName.textContent = "👤 Гость"; userAvatarSmall.src = getAvatarUrl("default"); btnProfile.style.display = "none"; btnAdmin.style.display = "none"; }
+
+        window.switchAuthTab = function(tab) {
+            document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".auth-form").forEach(f => f.classList.remove("active"));
+            document.getElementById("login-error").textContent = ""; document.getElementById("register-error").textContent = "";
+            if (tab === "login") { document.querySelector(".auth-tab:first-child").classList.add("active"); document.getElementById("login-form").classList.add("active"); }
+            else { document.querySelector(".auth-tab:last-child").classList.add("active"); document.getElementById("register-form").classList.add("active"); }
+        };
+
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById("login-identifier").value.trim();
+            const pass = document.getElementById("login-password").value;
+            const errEl = document.getElementById("login-error");
+            errEl.textContent = "";
+            try {
+                const res = await fetch(API_URL + "/login", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ identifier: id, password: pass }) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                currentUser = { token: data.token, nickname: data.nickname, avatar: data.avatar, isGuest: false, isAdmin: data.isAdmin };
+                localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+                fetchProfile(); showLoggedInUI(); renderLevelCircles(); renderLessons(); loadReviews(); loadTopReviews(); updateProgressDisplay();
+                if (data.isAdmin) loadAdminData();
+            } catch (err) { errEl.textContent = err.message || "Ошибка"; }
+        };
+
+        window.handleRegister = async function(e) {
+            e.preventDefault();
+            const nick = document.getElementById("register-nickname").value.trim();
+            const email = document.getElementById("register-email").value.trim().toLowerCase();
+            const pass = document.getElementById("register-password").value;
+            const conf = document.getElementById("register-confirm").value;
+            const errEl = document.getElementById("register-error");
+            errEl.textContent = "";
+            if (nick.length < 3 || nick.length > 20) { errEl.textContent = "Никнейм: 3-20 символов"; return; }
+            if (!/^[a-zA-Z0-9_]+$/.test(nick)) { errEl.textContent = "Только буквы, цифры и _"; return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "Неверный email"; return; }
+            if (pass.length < 6) { errEl.textContent = "Пароль мин. 6"; return; }
+            if (pass !== conf) { errEl.textContent = "Пароли не совпадают"; return; }
+            try {
+                const res = await fetch(API_URL + "/register", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ nickname: nick, email: email, password: pass }) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                document.getElementById("login-identifier").value = nick;
+                document.getElementById("login-password").value = pass;
+                window.handleLogin({ preventDefault: function(){} });
+            } catch (err) { errEl.textContent = err.message || "Ошибка"; }
+        };
+
+        window.enterAsGuest = function() {
+            currentUser = { isGuest: true, nickname: "Гость", avatar: "default" };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            completedLevels = new Array(TOTAL_QUESTIONS).fill(false);
+            showGuestUI(); renderLevelCircles(); renderLessons(); loadReviews(); loadTopReviews(); updateProgressDisplay();
+        };
+
+        window.logoutUser = function() {
+            localStorage.removeItem(SESSION_KEY);
+            currentUser = null;
+            completedLevels = new Array(TOTAL_QUESTIONS).fill(false);
+            userPanel.style.display = "none";
+            btnProfile.style.display = "block";
+            btnAdmin.style.display = "none";
+            authOverlay.style.display = "flex";
+            document.querySelectorAll(".auth-input").forEach(i => i.value = "");
+            document.querySelectorAll(".auth-error").forEach(e => e.textContent = "");
+            window.switchAuthTab("login");
+            updateProgressDisplay(); renderLevelCircles(); renderLessons(); loadReviews(); loadTopReviews();
+        };
+
+        async function fetchProfile() {
+            if (!currentUser || !currentUser.token) return;
+            try {
+                const res = await fetch(API_URL + "/profile", { headers: { "Authorization": "Bearer " + currentUser.token } });
+                if (res.ok) {
+                    const data = await res.json();
+                    currentUser.avatar = data.avatar;
+                    currentUser.isAdmin = data.isAdmin;
+                    completedLevels = data.progress.levels;
+                    updateProfileUI(data);
+                    updateProgressDisplay(); renderLevelCircles();
+                    if (data.isAdmin) btnAdmin.style.display = "block";
+                }
+            } catch (e) { console.warn("Ошибка профиля"); }
+        }
+
+        function updateProfileUI(data) {
+            if (!data) data = currentUser;
+            profileNickname.textContent = "@" + (data.nickname || currentUser?.nickname);
+            profileEmail.textContent = data.email || "Участник CodeTeacher";
+            profileAvatarLarge.src = getAvatarUrl(data.avatar || currentUser?.avatar);
+            avatarPreview.src = getAvatarUrl(data.avatar || currentUser?.avatar);
+            avatarPreview.style.display = "block";
+
+            if (data.createdAt) {
+                const regDate = new Date(data.createdAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+                const dateEl = document.getElementById('reg-date-display');
+                if (dateEl) dateEl.textContent = "📅 Регистрация: " + regDate;
+            }
+
+            const achievements = data.progress ? data.progress.achievements :
+                (data.achievements || calculateAchievements(completedLevels));
+
+            const achContainer = document.getElementById('achievements-container');
+            if (achContainer && achievements && achievements.length > 0) {
+                achContainer.innerHTML = '<h3 style="color:var(--primary);margin-bottom:1rem;">🏆 Достижения</h3><div class="achievements-grid">' +
+                    achievements.map(a => `
+              <div class="achievement-card ${a.completed ? 'unlocked' : 'locked'}">
+                <div class="achievement-icon">${a.icon}</div>
+                <div class="achievement-name">${a.name}</div>
+                <div class="achievement-desc">${a.desc}</div>
+                <div class="achievement-progress"><div class="achievement-progress-bar" style="width:${(a.progress/50)*100}%"></div></div>
+                <div class="achievement-status ${a.completed ? '' : 'locked-text'}">${a.completed ? '✅ Получено!' : a.progress+'/50'}</div>
+              </div>`).join('') + '</div>';
+            }
+
+            const c = data.progress ? data.progress.completed : (completedLevels ? completedLevels.filter(v=>v).length : 0);
+            if (statCompleted) statCompleted.textContent = c;
+            if (statPercent) statPercent.textContent = Math.round((c / TOTAL_QUESTIONS) * 100) + "%";
+
+            const r = document.querySelectorAll('input[name="avatar"]');
+            const currentAvatar = data.avatar || currentUser?.avatar || 'default';
+            for (let i = 0; i < r.length; i++) r[i].checked = (r[i].value === currentAvatar);
+            if (!currentAvatar.startsWith('uploads/')) uploadBtn.style.display = "none";
+        }
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (!file.type.match(/image\/(jpeg|png|gif|webp)/)) { alert("Только JPG, PNG, GIF, WEBP"); fileInput.value = ""; return; }
+            if (file.size > 2 * 1024 * 1024) { alert("Максимальный размер: 2МБ"); fileInput.value = ""; return; }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                avatarPreview.src = ev.target.result;
+                avatarPreview.style.display = "block";
+                uploadBtn.style.display = "inline-block";
+            };
+            reader.readAsDataURL(file);
+        });
+
+        window.handleFileUpload = async function() {
+            if (!currentUser || currentUser.isGuest) return alert("Войдите в аккаунт");
+            const file = fileInput.files[0];
+            if (!file) return alert("Выберите фото");
+            uploadBtn.textContent = "⏳ Загрузка..."; uploadBtn.disabled = true;
+            const formData = new FormData();
+            formData.append('avatar', file);
+            try {
+                const res = await fetch(API_URL + "/profile/avatar/upload", { method: "POST", headers: { "Authorization": "Bearer " + currentUser.token }, body: formData });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                currentUser.avatar = data.avatar;
+                currentUser.token = data.token;
+                localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+                userAvatarSmall.src = getAvatarUrl(data.avatar);
+                profileAvatarLarge.src = getAvatarUrl(data.avatar);
+                avatarPreview.src = getAvatarUrl(data.avatar);
+                uploadBtn.textContent = "✅ Загружено!";
+                setTimeout(() => { uploadBtn.textContent = "💾 Загрузить"; uploadBtn.style.display = "none"; }, 1500);
+            } catch (err) { alert("Ошибка загрузки: " + err.message); uploadBtn.textContent = "💾 Загрузить"; uploadBtn.disabled = false; }
+        };
+
+        window.viewUserProfile = async function(nick, avatar) {
+            if (!nick) return;
+            showSection('profile');
+            publicBanner.style.display = 'block';
+            myProfileData.style.display = 'none';
+            btnReturn.style.display = 'block';
+            profileNickname.textContent = "@" + nick;
+            profileEmail.textContent = "Участник CodeTeacher";
+            profileAvatarLarge.src = getAvatarUrl(avatar || 'default');
+            const dateEl = document.getElementById('reg-date-display');
+            if (dateEl) dateEl.textContent = '';
+            const achContainer = document.getElementById('achievements-container');
+            if (achContainer) achContainer.innerHTML = '';
+            try {
+                const res = await fetch(API_URL + "/profile/" + encodeURIComponent(nick));
+                if (res.ok) {
+                    const data = await res.json();
+                    if (dateEl) dateEl.textContent = "📅 Регистрация: " + new Date(data.createdAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+                    if (statCompleted) statCompleted.textContent = data.completed || 0;
+                    if (statPercent) statPercent.textContent = Math.round(((data.completed || 0) / TOTAL_QUESTIONS) * 100) + "%";
+                    if (achContainer && data.achievements) {
+                        achContainer.innerHTML = '<h3 style="color:var(--primary);margin-bottom:1rem;">🏆 Достижения</h3><div class="achievements-grid">' +
+                            data.achievements.map(a => `
+                  <div class="achievement-card ${a.completed ? 'unlocked' : 'locked'}">
+                    <div class="achievement-icon">${a.icon}</div>
+                    <div class="achievement-name">${a.name}</div>
+                    <div class="achievement-desc">${a.desc}</div>
+                    <div class="achievement-progress"><div class="achievement-progress-bar" style="width:${(a.progress/50)*100}%"></div></div>
+                    <div class="achievement-status ${a.completed ? '' : 'locked-text'}">${a.completed ? '✅ Получено' : a.progress+'/50'}</div>
+                  </div>`).join('') + '</div>';
+                    }
+                }
+            } catch (e) { console.warn("Не удалось загрузить профиль"); }
+        };
+
+        window.showMyProfile = function() {
+            publicBanner.style.display = 'none';
+            myProfileData.style.display = 'block';
+            btnReturn.style.display = 'none';
+            const achContainer = document.getElementById('achievements-container');
+            if (achContainer) achContainer.innerHTML = '';
+            updateProfileUI();
+        };
+
+        window.changeAvatar = async function(n) {
+            if (currentUser && currentUser.isGuest) { currentUser.avatar = n; localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser)); userAvatarSmall.src = getAvatarUrl(n); profileAvatarLarge.src = getAvatarUrl(n); return; }
+            try {
+                const res = await fetch(API_URL + "/profile/avatar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + currentUser.token }, body: JSON.stringify({ avatar: n }) });
+                if (res.ok) {
+                    const d = await res.json(); currentUser.avatar = d.avatar; currentUser.token = d.token; localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser)); userAvatarSmall.src = getAvatarUrl(n); profileAvatarLarge.src = getAvatarUrl(n); updateProfileUI(); uploadBtn.style.display = "none";
+                }
+            } catch (e) { console.warn("Ошибка аватара"); }
+        };
+
+        async function saveProgress() {
+            if (currentUser && currentUser.isGuest) { localStorage.setItem("ct_guest_progress", JSON.stringify(completedLevels)); }
+            else if (currentUser && currentUser.token) { try { await fetch(API_URL + "/progress", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + currentUser.token }, body: JSON.stringify({ levels: completedLevels }) }); } catch (e) { console.warn("Ошибка сохранения"); } }
+            updateProgressDisplay(); renderLevelCircles();
+        }
+        window.resetProgress = function() { if (confirm("Сбросить прогресс?")) { completedLevels = new Array(TOTAL_QUESTIONS).fill(false); saveProgress(); } };
+        function updateProgressDisplay() { const c = completedLevels.filter(function(v) { return v; }).length; document.getElementById("progressDisplay").textContent = c + "/" + TOTAL_QUESTIONS + " пройдено"; if (currentUser && !currentUser.isGuest) { statCompleted.textContent = c; statPercent.textContent = Math.round((c / TOTAL_QUESTIONS) * 100) + "%"; } }
+
+        function renderLevelCircles() {
+            levelsWrapper.innerHTML = ""; const t = [{n:"HTML & CSS Основы", s:0, e:50}, {n:"JavaScript Логика", s:50, e:100}, {n:"Advanced JS & DOM", s:100, e:150}, {n:"Web API & Инструменты", s:150, e:TOTAL_QUESTIONS}];
+            t.forEach(function(topic) {
+                const sec = document.createElement("div"); sec.className = "topic-section"; const tit = document.createElement("div"); tit.className = "topic-title"; tit.textContent = topic.n; sec.appendChild(tit); const row = document.createElement("div"); row.className = "levels-row";
+                for (let i = topic.s; i < topic.e; i++) { if (!questions[i]) break; const c = document.createElement("div"); c.className = "level-circle" + (completedLevels[i] ? " completed" : ""); c.textContent = (i - topic.s) + 1; (function(idx) { c.addEventListener("click", function() { openQuiz(idx); }); })(i); row.appendChild(c); }
+                sec.appendChild(row); levelsWrapper.appendChild(sec);
+            });
+        }
+        function renderLessons() { lessonsWrapper.innerHTML = ""; if (!questions.length) return; questions.forEach(function(item, i) { const card = document.createElement("div"); card.className = "lesson-card"; const p = item.q.length > 35 ? item.q.substring(0, 35) + "…" : item.q; card.innerHTML = '<h3>#' + (i + 1) + " " + formatLessonText(p) + '</h3><p>' + formatLessonText(item.lesson) + "</p>"; lessonsWrapper.appendChild(card); }); }
+
+        function openQuiz(index) { currentLevelIndex = index; answered = false; const q = questions[index]; quizTitle.textContent = "Уровень " + (index + 1); quizQuestion.textContent = q.q; quizFeedback.textContent = ""; quizFeedback.style.color = ""; quizOptions.innerHTML = ""; q.opts.forEach(function(opt, idx) { const btn = document.createElement("button"); btn.className = "option-btn"; btn.textContent = opt; (function(i) { btn.addEventListener("click", function() { checkAnswer(i, q.cor, q.lesson); }); })(idx); quizOptions.appendChild(btn); }); updateNav(); modal.style.display = "flex"; }
+        function restartCurrentLevel() { answered = false; const q = questions[currentLevelIndex]; quizFeedback.textContent = ""; quizFeedback.style.color = ""; quizOptions.innerHTML = ""; q.opts.forEach(function(opt, idx) { const btn = document.createElement("button"); btn.className = "option-btn"; btn.textContent = opt; (function(i) { btn.addEventListener("click", function() { checkAnswer(i, q.cor, q.lesson); }); })(idx); quizOptions.appendChild(btn); }); updateNav(); }
+        function closeModal() { modal.style.display = "none"; }
+        function navigateLevel(dir) { let n = currentLevelIndex + dir; if (n < 0) n = 0; if (n >= TOTAL_QUESTIONS) n = TOTAL_QUESTIONS - 1; openQuiz(n); }
+        function updateNav() { prevBtn.disabled = (currentLevelIndex === 0); nextBtn.disabled = (currentLevelIndex === TOTAL_QUESTIONS - 1); restartBtn.disabled = false; }
+        function checkAnswer(sel, cor, text) { if (answered) return; answered = true; const btns = Array.prototype.slice.call(quizOptions.querySelectorAll(".option-btn")); btns.forEach(function(b) { b.disabled = true; }); if (sel === cor) { btns[sel].classList.add("correct"); quizFeedback.textContent = "Верно! " + text; quizFeedback.style.color = "var(--primary)"; if (!completedLevels[currentLevelIndex]) { completedLevels[currentLevelIndex] = true; saveProgress(); } } else { btns[sel].classList.add("wrong"); btns[cor].classList.add("correct"); quizFeedback.textContent = "Неверно. " + text; quizFeedback.style.color = "#ff7b7b"; } }
+
+        window.showSection = function(id) { if (id === "profile" && !currentUser) { authOverlay.style.display = "flex"; return; } if (id === "admin" && !currentUser?.isAdmin) { authOverlay.style.display = "flex"; return; } document.querySelectorAll(".section").forEach(s => s.classList.remove("active")); document.querySelectorAll("nav button").forEach(b => b.classList.remove("active")); document.getElementById(id).classList.add("active"); document.getElementById("btn-" + id).classList.add("active"); window.scrollTo({ top: 0, behavior: "smooth" }); if (id === "admin") loadAdminData(); };
+        window.closeModal = closeModal; window.navigateLevel = navigateLevel; window.resetProgress = resetProgress; window.restartCurrentLevel = restartCurrentLevel;
+        document.addEventListener("keydown", function(e) { if (modal.style.display === "flex") { if (e.key === "ArrowLeft") { e.preventDefault(); navigateLevel(-1); } if (e.key === "ArrowRight") { e.preventDefault(); navigateLevel(1); } if (e.key === "Escape") closeModal(); if (e.key.toLowerCase() === "r") { e.preventDefault(); restartCurrentLevel(); } } });
+        modal.addEventListener("click", function(e) { if (e.target === modal) closeModal(); });
+
+        function renderReviewCard(r) {
+            const date = new Date(r.created_at).toLocaleDateString("ru-RU");
+            const safeText = r.text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const safeNick = r.nickname.replace(/'/g, "\\'");
+            return '<div class="review-card"><div class="review-header"><img src="' + getAvatarUrl(r.avatar) + '" class="review-avatar clickable-user" onclick="viewUserProfile(\'' + safeNick + '\', \'' + r.avatar + '\')"><span class="review-nick clickable-user" onclick="viewUserProfile(\'' + safeNick + '\', \'' + r.avatar + '\')">@' + safeNick + '</span><span class="review-date">' + date + '</span></div><p class="review-text">' + safeText + '</p><div class="review-stars">' + "★".repeat(r.rating) + "☆".repeat(5-r.rating) + '</div></div>';
+        }
+
+        async function loadReviews() {
+            const container = document.getElementById("reviews-list");
+            const formContainer = document.getElementById("review-form-container");
+            container.innerHTML = "<p style='text-align:center;color:#888'>Загрузка...</p>";
+            if (currentUser && !currentUser.isGuest) {
+                formContainer.innerHTML = '<div class="review-form"><textarea id="review-text" class="review-input" placeholder="Напишите отзыв (мин. 10 символов)..."></textarea><div class="rating-select"><button class="rating-btn" onclick="setRating(1)">1</button><button class="rating-btn" onclick="setRating(2)">2</button><button class="rating-btn" onclick="setRating(3)">3</button><button class="rating-btn" onclick="setRating(4)">4</button><button class="rating-btn" onclick="setRating(5)">5</button></div><button class="auth-btn" onclick="submitReview()" style="width:100%">Отправить отзыв</button></div>';
+            } else { formContainer.innerHTML = '<div class="guest-prompt">Чтобы оставить отзыв, необходимо <a onclick="authOverlay.style.display=\'flex\'">войти или зарегистрироваться</a>.</div>'; }
+            try { const res = await fetch(API_URL + "/reviews"); const reviews = await res.json(); container.innerHTML = ""; if (reviews.length === 0) { container.innerHTML = "<p style='text-align:center;color:#888'>Пока нет отзывов. Будьте первым!</p>"; return; } reviews.forEach(function(r) { container.innerHTML += renderReviewCard(r); }); } catch (e) { container.innerHTML = "<p style='text-align:center;color:#ff7b7b'>Ошибка загрузки отзывов</p>"; }
+        }
+
+        async function loadTopReviews() {
+            const container = document.getElementById("home-reviews-list");
+            container.innerHTML = "<p style='text-align:center;color:#888'>Загрузка...</p>";
+            try { const res = await fetch(API_URL + "/reviews/top"); const reviews = await res.json(); container.innerHTML = ""; if (reviews.length === 0) { container.innerHTML = "<p style='text-align:center;color:#888'>Пока нет отзывов.</p>"; return; } reviews.forEach(function(r) { container.innerHTML += renderReviewCard(r); }); } catch (e) { container.innerHTML = ""; }
+        }
+
+        // 🛡️ ADMIN LOGIC
+        async function loadAdminData() {
+            if (!currentUser?.isAdmin) return;
+            document.getElementById('admin-stats').innerHTML = '<p class="admin-loading">Загрузка...</p>';
+            document.getElementById('admin-users').innerHTML = '<p class="admin-loading">Загрузка...</p>';
+            document.getElementById('admin-reviews').innerHTML = '<p class="admin-loading">Загрузка...</p>';
+
+            try {
+                const [statsRes, usersRes, reviewsRes] = await Promise.all([
+                    fetch(API_URL + '/admin/stats', { headers: { Authorization: 'Bearer ' + currentUser.token } }),
+                    fetch(API_URL + '/admin/users', { headers: { Authorization: 'Bearer ' + currentUser.token } }),
+                    fetch(API_URL + '/admin/reviews', { headers: { Authorization: 'Bearer ' + currentUser.token } })
+                ]);
+
+                if (statsRes.ok) {
+                    const s = await statsRes.json();
+                    document.getElementById('admin-stats').innerHTML = `
+              <div class="stat-box"><div class="value">${s.users}</div><div class="label">Пользователей</div></div>
+              <div class="stat-box"><div class="value">${s.reviews}</div><div class="label">Отзывов</div></div>
+              <div class="stat-box"><div class="value">${s.avgRating} ⭐</div><div class="label">Средняя оценка</div></div>`;
+                }
+
+                if (usersRes.ok) {
+                    const users = await usersRes.json();
+                    let html = '<table class="admin-table"><thead><tr><th>Аватар</th><th>Никнейм</th><th>Email</th><th>Регистрация</th></tr></thead><tbody>';
+                    users.forEach(u => {
+                        html += `<tr><td><img src="${getAvatarUrl(u.avatar)}"></td><td>${u.nickname}</td><td>${u.email}</td><td>${new Date(u.created_at).toLocaleDateString()}</td></tr>`;
+                    });
+                    html += '</tbody></table>';
+                    document.getElementById('admin-users').innerHTML = html;
+                }
+
+                if (reviewsRes.ok) {
+                    const reviews = await reviewsRes.json();
+                    let html = '<table class="admin-table"><thead><tr><th>Автор</th><th>Отзыв</th><th>Оценка</th><th>Действие</th></tr></thead><tbody>';
+                    reviews.forEach(r => {
+                        const safeText = r.text.length > 60 ? r.text.substring(0, 60) + '...' : r.text;
+                        html += `<tr><td><img src="${getAvatarUrl(r.avatar)}"> @${r.nickname}</td><td>${safeText}</td><td>${r.rating} ⭐</td><td><button class="admin-btn" onclick="deleteReview(${r.id})">🗑️ Удалить</button></td></tr>`;
+                    });
+                    html += '</tbody></table>';
+                    document.getElementById('admin-reviews').innerHTML = html;
+                }
+            } catch (e) { console.error('Admin load error:', e); }
+        }
+
+        window.deleteReview = async function(id) {
+            if (!confirm('Удалить этот отзыв?')) return;
+            try {
+                const res = await fetch(API_URL + '/admin/reviews/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + currentUser.token } });
+                if (res.ok) { alert('Отзыв удалён'); loadAdminData(); loadReviews(); loadTopReviews(); }
+            } catch (e) { alert('Ошибка удаления'); }
+        };
+
+        let currentRating = 0;
+        window.setRating = function(n) { currentRating = n; document.querySelectorAll('.rating-btn').forEach(function(b, i) { b.classList.toggle('active', i < n); }); };
+        window.submitReview = async function() {
+            if (!currentUser || currentUser.isGuest) return;
+            const text = document.getElementById("review-text").value.trim();
+            if (text.length < 10) return alert("Отзыв должен быть не короче 10 символов");
+            if (currentRating < 1) return alert("Выберите оценку от 1 до 5");
+            try {
+                const res = await fetch(API_URL + "/reviews", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + currentUser.token }, body: JSON.stringify({ text, rating: currentRating }) });
+                if (res.ok) { loadReviews(); loadTopReviews(); document.getElementById("review-text").value = ""; currentRating = 0; document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active')); }
+            } catch (e) { alert("Ошибка отправки"); }
+        };
+
+        loadQuestions().then(ok => { if (ok) checkSession(); });
+    })();
+</script>
+</body>
+</html>
