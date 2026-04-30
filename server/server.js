@@ -14,12 +14,9 @@ app.use(express.json({ limit: '10mb' }));
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret';
 const PORT = process.env.PORT || 3000;
-const ADMIN_EMAILS = (process.env.ADMIN_EMAIL || '')
-    .split(',')
-    .map(e => e.trim().toLowerCase())
-    .filter(e => e.length > 0);
+const ADMIN_EMAILS = (process.env.ADMIN_EMAIL || '').split(',').map(e => e.trim().toLowerCase()).filter(e => e);
 
-// Настройка загрузки аватарок
+// Настройка загрузки
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
 app.use('/uploads', express.static(uploadDir));
@@ -28,23 +25,34 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
     filename: (req, file, cb) => cb(null, `avatar_${Date.now()}${path.extname(file.originalname)}`)
 });
-const upload = multer({
-    storage,
-    fileFilter: (req, file, cb) => cb(null, /image\/(jpeg|png|gif|webp)/.test(file.mimetype)),
-    limits: { fileSize: 2 * 1024 * 1024 }
-});
+const upload = multer({ storage, fileFilter: (req, file, cb) => cb(null, /image\/(jpeg|png|gif|webp)/.test(file.mimetype)), limits: { fileSize: 2 * 1024 * 1024 } });
 
-// БД
 let db;
 function initDB() {
     return new Promise((resolve, reject) => {
         db = new sqlite3.Database(path.join(__dirname, 'data.sqlite'), err => {
             if (err) return reject(err);
-            db.run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, nickname TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, avatar TEXT DEFAULT 'default', created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`, err => {
+
+            // Создаем таблицу с колонкой is_banned
+            db.run(`CREATE TABLE IF NOT EXISTS users (
+                                                         id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                         nickname TEXT UNIQUE NOT NULL,
+                                                         email TEXT UNIQUE NOT NULL,
+                                                         password_hash TEXT NOT NULL,
+                                                         avatar TEXT DEFAULT 'default',
+                                                         is_banned INTEGER DEFAULT 0,
+                                                         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )`, err => {
                 if (err) return reject(err);
-                db.run(`CREATE TABLE IF NOT EXISTS progress (user_id INTEGER PRIMARY KEY, levels TEXT NOT NULL DEFAULT '[]', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)`, err => {
-                    if (err) return reject(err);
-                    db.run(`CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, nickname TEXT, avatar TEXT DEFAULT 'default', text TEXT NOT NULL, rating INTEGER CHECK(rating >= 1 AND rating <= 5), created_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)`, resolve);
+
+                // Миграция: если колонки нет, добавляем её (чтобы не удалять БД)
+                db.run("ALTER TABLE users ADD COLUMN is_banned INTEGER DEFAULT 0", (err) => {
+                    if (err && !err.message.includes("duplicate")) console.log("DB: added is_banned");
+
+                    db.run(`CREATE TABLE IF NOT EXISTS progress (user_id INTEGER PRIMARY KEY, levels TEXT NOT NULL DEFAULT '[]', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)`, err => {
+                        if (err) return reject(err);
+                        db.run(`CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, nickname TEXT, avatar TEXT DEFAULT 'default', text TEXT NOT NULL, rating INTEGER CHECK(rating >= 1 AND rating <= 5), created_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)`, resolve);
+                    });
                 });
             });
         });
@@ -71,7 +79,7 @@ const verifyAdmin = (req, res, next) => verifyToken(req, res, () => {
 app.post('/api/register', async (req, res) => {
     try {
         const { nickname, email, password } = req.body;
-        if (!nickname || !email || !password || password.length < 6) return res.status(400).json({ error: 'Заполните все поля. Пароль ≥6 символов' });
+        if (!nickname || !email || !password || password.length < 6) return res.status(400).json({ error: 'Заполните все поля' });
         if (nickname.length < 3 || nickname.length > 20 || !/^[a-zA-Z0-9_]+$/.test(nickname)) return res.status(400).json({ error: 'Никнейм: 3-20 символов, a-z 0-9 _' });
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Неверный email' });
         if (await query('SELECT id FROM users WHERE nickname = ? OR email = ?', [nickname, email])) return res.status(409).json({ error: 'Никнейм или email уже занят' });
@@ -84,13 +92,16 @@ app.post('/api/register', async (req, res) => {
 
 app.post('/api/login', async (req, res) => {
     try {
+
         const { identifier, password } = req.body;
         if (!identifier || !password) return res.status(400).json({ error: 'Введите логин и пароль' });
-        const u = await query('SELECT id, nickname, email, password_hash, avatar FROM users WHERE nickname = ? OR email = ?', [identifier, identifier]);
+        const u = await query('SELECT id, nickname, email, password_hash, avatar, is_banned FROM users WHERE nickname = ? OR email = ?', [identifier, identifier]);
         if (!u || !(await bcrypt.compare(password, u.password_hash))) return res.status(401).json({ error: 'Неверные данные' });
+        if (u.is_banned) return res.status(403).json({ error: 'Аккаунт заблокирован' });
         const isAdmin = ADMIN_EMAILS.includes(u.email.toLowerCase());
-        const token = jwt.sign({ id: u.id, nickname: u.nickname, email: u.email, avatar: u.avatar, isAdmin }, JWT_SECRET, { expiresIn: '30d' });
-        res.json({ token, nickname: u.nickname, avatar: u.avatar, isAdmin });
+        const isBanned = !!u.is_banned;
+        const token = jwt.sign({ id: u.id, nickname: u.nickname, email: u.email, avatar: u.avatar, isAdmin, isBanned }, JWT_SECRET, { expiresIn: '30d' });
+        res.json({ token, nickname: u.nickname, avatar: u.avatar, isAdmin, isBanned });
     } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -101,18 +112,7 @@ app.get('/api/profile', verifyToken, async (req, res) => {
         if (!u) return res.status(404).json({ error: 'Не найден' });
         const p = await query('SELECT levels FROM progress WHERE user_id = ?', [req.user.id]);
         const levels = p ? JSON.parse(p.levels) : new Array(200).fill(false);
-        res.json({ nickname: u.nickname, email: u.email, avatar: u.avatar, createdAt: u.created_at, isAdmin: ADMIN_EMAILS.includes(u.email.toLowerCase()), progress: { levels, completed: levels.filter(v=>v).length } });
-    } catch (e) { res.status(500).json({ error: e.message }); }
-});
-
-app.get('/api/profile/:nickname', async (req, res) => {
-    try {
-        const u = await query('SELECT nickname, avatar, created_at FROM users WHERE nickname = ?', [req.params.nickname]);
-        if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
-        const userId = await query('SELECT id FROM users WHERE nickname = ?', [req.params.nickname]);
-        const p = await query('SELECT levels FROM progress WHERE user_id = ?', [userId.id]);
-        const levels = p ? JSON.parse(p.levels) : new Array(200).fill(false);
-        res.json({ nickname: u.nickname, avatar: u.avatar, createdAt: u.created_at, completed: levels.filter(v=>v).length });
+        res.json({ nickname: u.nickname, email: u.email, avatar: u.avatar, createdAt: u.created_at, isAdmin: ADMIN_EMAILS.includes(u.email.toLowerCase()), isBanned: !!u.is_banned, progress: { levels, completed: levels.filter(v=>v).length } });
     } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -166,9 +166,39 @@ app.get('/api/admin/stats', verifyAdmin, async (req, res) => {
         res.json({ users: users.count, reviews: reviews.count, avgRating: parseFloat(reviews.avgRating).toFixed(1) });
     } catch (e) { res.status(500).json({ error: e.message }); }
 });
-app.get('/api/admin/users', verifyAdmin, async (req, res) => res.json(await all('SELECT nickname, email, avatar, created_at FROM users ORDER BY created_at DESC')));
+
+app.get('/api/admin/users', verifyAdmin, async (req, res) => {
+    try {
+        const users = await all('SELECT u.id, u.nickname, u.email, u.avatar, u.created_at, u.is_banned, COALESCE(p.levels,\'[]\') as levels FROM users u LEFT JOIN progress p ON u.id=p.user_id ORDER BY u.created_at DESC');
+        const list = users.map(u => ({ ...u, completed: JSON.parse(u.levels).filter(v=>v).length }));
+        res.json(list);
+    } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admin/users/:id/ban', verifyAdmin, async (req, res) => {
+    try {
+        await run('UPDATE users SET is_banned = 1 - is_banned WHERE id = ?', [req.params.id]);
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admin/users/:id/reset', verifyAdmin, async (req, res) => {
+    try {
+        await run("UPDATE progress SET levels = '[]' WHERE user_id = ?", [req.params.id]);
+        res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.get('/api/admin/reviews', verifyAdmin, async (req, res) => res.json(await all('SELECT id, nickname, avatar, text, rating, created_at FROM reviews ORDER BY created_at DESC')));
 app.delete('/api/admin/reviews/:id', verifyAdmin, async (req, res) => { try { await run('DELETE FROM reviews WHERE id = ?', [req.params.id]); res.json({ success: true }); } catch (e) { res.status(500).json({ error: e.message }); } });
 
-// Запуск
 initDB().then(() => app.listen(PORT, () => console.log(`🚀 Сервер: http://localhost:${PORT}`))).catch(console.error);
+
+app.post('/api/admin/users/:id/reset-password', verifyAdmin, async (req, res) => {
+    try {
+        const tempPass = 'Temp' + Math.random().toString(36).slice(-6) + '!1';
+        const hash = await bcrypt.hash(tempPass, 10);
+        await run('UPDATE users SET password_hash = ? WHERE id = ?', [hash, req.params.id]);
+        res.json({ success: true, tempPassword: tempPass });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+});
