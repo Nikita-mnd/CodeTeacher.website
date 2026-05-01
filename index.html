@@ -5,102 +5,145 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeTeacher — обучение коду</title>
     <style>
-        :root { --primary: #00ff88; --dark: #1a1a1a; --darker: #111; --light: #f0f0f0; --gray: #333; --accent: #00ccff; --wrong: #ff4757; --spacing-md: 1rem; --spacing-lg: 2rem; --radius: 20px; --transition: 0.2s ease; }
+        :root { --primary: #00ff88; --dark: #0e1621; --darker: #080c11; --light: #f0f0f0; --gray: #17212b; --accent: #2b5278; --wrong: #ff4757; --radius: 20px; --transition: 0.2s ease; }
         * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--dark); color: var(--light); margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; line-height: 1.6; }
-        header { background: var(--darker); padding: var(--spacing-md) var(--spacing-lg); display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        header { background: var(--gray); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--darker); position: sticky; top: 0; z-index: 100; }
         .logo { font-size: 1.6rem; font-weight: bold; color: var(--primary); }
-        .nav-group { display: flex; align-items: center; gap: var(--spacing-md); }
-        nav button { background: none; border: none; color: var(--light); font-size: 1rem; cursor: pointer; padding: 0.6rem 1.2rem; border-radius: 30px; transition: var(--transition); }
-        nav button:hover, nav button.active { background: var(--primary); color: var(--darker); font-weight: bold; }
+        .nav-group { display: flex; align-items: center; gap: 1.5rem; }
+        nav button { background: none; border: none; color: var(--light); font-size: 1rem; cursor: pointer; padding: 0.6rem 1.2rem; border-radius: 30px; transition: 0.2s; }
+        nav button:hover, nav button.active { background: var(--accent); color: #fff; font-weight: bold; }
         .user-panel { display: flex; align-items: center; gap: 0.8rem; }
-        .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
-        .user-name { color: var(--primary); font-weight: 500; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); cursor: pointer; }
+        .user-name { color: var(--primary); font-weight: 500; cursor: pointer; }
         .btn-logout { background: transparent; border: 1px solid var(--wrong); color: var(--wrong); padding: 0.4rem 1rem; border-radius: 20px; cursor: pointer; }
-        main { flex: 1; }
-        .section { display: none; padding: var(--spacing-lg) 1rem; animation: fadeIn 0.3s; }
+        main { flex: 1; padding: 1rem; }
+        .section { display: none; animation: fadeIn 0.3s; }
         .section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .container { max-width: 1200px; margin: 0 auto; }
         .section-title { text-align: center; font-size: 2rem; color: var(--primary); margin-bottom: 1.5rem; }
-        .hero { text-align: center; padding: 4rem 1rem; background: linear-gradient(135deg, var(--dark) 0%, #0f2f1f 100%); border-bottom: 1px solid var(--gray); margin-bottom: 2rem; }
+        .hero { text-align: center; padding: 4rem 1rem; background: linear-gradient(135deg, var(--dark) 0%, #0f2f1f 100%); border-radius: var(--radius); margin-bottom: 2rem; }
         .hero h1 { font-size: 3rem; color: var(--primary); margin: 0 0 1rem; text-shadow: 0 0 20px rgba(0,255,136,0.3); }
         .hero p { font-size: 1.2rem; color: #aaa; max-width: 700px; margin: 0 auto 2rem; }
         .btn-start, .btn-secondary { padding: 12px 30px; font-weight: bold; cursor: pointer; border-radius: 40px; font-size: 1.1rem; border: none; transition: 0.2s; }
         .btn-start { background: var(--primary); color: var(--darker); }
         .btn-secondary { background: transparent; border: 2px solid var(--primary); color: var(--primary); margin-left: 1rem; }
-        .benefits-grid, .stats-grid, .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
-        .stats-grid { text-align: center; }
-        .benefit-card { background: var(--darker); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--gray); text-align: center; }
+        .benefits-grid, .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; text-align: center; }
+        .benefit-card { background: var(--gray); padding: 1.5rem; border-radius: var(--radius); border: 1px solid #1e2c3a; transition: 0.2s; }
         .benefit-card:hover { transform: translateY(-5px); border-color: var(--primary); }
-        .benefit-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
         .stat-item h3 { font-size: 2.5rem; color: var(--primary); margin: 0; }
-        .levels-header, .lessons-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-        .progress-info { margin-left: auto; background: var(--gray); padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; }
-        .topic-section { margin-bottom: 2rem; }
-        .topic-title { color: var(--primary); margin-bottom: 0.8rem; font-size: 1.3rem; border-bottom: 1px solid var(--gray); padding-bottom: 0.4rem; }
-        .levels-row, .lessons-row { display: flex; gap: 10px; overflow-x: auto; padding: 0.5rem 0 1rem; scrollbar-width: thin; }
-        .level-circle, .lesson-card { min-width: 50px; height: 50px; background: #2a2a2a; border: 2px solid #3f3f3f; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; font-weight: bold; }
-        .level-circle:hover, .lesson-card:hover { border-color: var(--primary); transform: scale(1.1); }
-        .level-circle.completed { background: var(--primary); color: var(--darker); border-color: #fff; box-shadow: 0 0 10px var(--primary); }
-        .lesson-card { min-width: auto; width: 100%; max-width: 220px; border-radius: 12px; padding: 1rem; flex-direction: column; align-items: flex-start; height: auto; }
-        .lesson-num { font-size: 0.7rem; color: #888; background: #1a1a1a; padding: 2px 6px; border-radius: 10px; }
-        .lesson-card h4 { margin: 0.5rem 0 0; font-size: 0.85rem; }
-        .profile-container, .reviews-container { max-width: 700px; margin: 0 auto; background: var(--darker); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--gray); }
-        .profile-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gray); }
-        .profile-avatar-large { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+        .section-tabs { display: flex; justify-content: center; gap: 12px; margin: 2rem 0; flex-wrap: wrap; }
+        .tab-btn { padding: 10px 20px; background: var(--gray); border: 1px solid #1e2c3a; color: #aaa; border-radius: 30px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .tab-btn.active { background: var(--primary); color: var(--darker); border-color: var(--primary); }
+        .snake-container { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 2rem 0; max-width: 500px; margin: 0 auto; }
+        .snake-row { display: flex; justify-content: center; gap: 25px; width: 100%; }
+        .snake-connector { width: 4px; height: 30px; background: #1e2c3a; border-radius: 4px; margin: -10px 0; }
+        .snake-node { width: 80px; height: 80px; border-radius: 50%; background: var(--gray); border: 3px solid #1e2c3a; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 1.2rem; transition: 0.2s; }
+        .snake-node.completed { background: var(--primary); color: var(--darker); border-color: #fff; box-shadow: 0 0 15px var(--primary); }
+        .snake-node.locked { opacity: 0.35; cursor: not-allowed; filter: grayscale(1); }
+        .snake-node:hover:not(.locked) { transform: scale(1.1); }
+        .progress-info { margin: 0 auto 1rem; background: var(--gray); padding: 6px 15px; border-radius: 20px; font-size: 0.9rem; border: 1px solid #1e2c3a; }
+        .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+        .lesson-card { background: var(--gray); padding: 1.5rem; border-radius: 16px; border: 1px solid #1e2c3a; transition: 0.2s; cursor: pointer; }
+        .lesson-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 4px 12px rgba(0,255,136,0.15); }
+        .lesson-card h3 { margin: 0 0 0.5rem; color: var(--primary); font-size: 1.1rem; }
+        .lesson-card p { color: #aaa; font-size: 0.9rem; line-height: 1.5; margin-bottom: 1rem; }
+        .lesson-btn { display: inline-block; background: var(--primary); color: var(--darker); padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; font-size: 0.9rem; cursor: pointer; border: none; }
+        .profile-container { max-width: 800px; margin: 0 auto; background: var(--gray); padding: 1.5rem; border-radius: var(--radius); border: 1px solid #1e2c3a; }
+        .profile-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #1e2c3a; }
+        .profile-avatar-large { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); cursor: pointer; }
+        .profile-info { flex: 1; }
+        .profile-info h2 { margin: 0 0 0.3rem; color: var(--primary); }
+        .profile-meta { font-size: 0.85rem; color: #aaa; }
         .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; text-align: center; }
-        .stat-box { background: var(--dark); padding: 1rem; border-radius: 10px; border: 1px solid var(--gray); }
+        .stat-box { background: var(--dark); padding: 1rem; border-radius: 10px; border: 1px solid #1e2c3a; }
         .stat-box .value { font-size: 1.4rem; font-weight: bold; color: var(--primary); }
-        .avatar-section { text-align: center; margin: 1.5rem 0; }
-        .avatar-options { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
-        .avatar-option { cursor: pointer; text-align: center; }
-        .avatar-option input { display: none; }
-        .avatar-option img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid transparent; transition: 0.2s; }
-        .avatar-option input:checked + img { border-color: var(--primary); box-shadow: 0 0 8px var(--primary); }
-        .avatar-upload-box { margin: 1rem 0; padding: 1rem; background: #222; border-radius: 10px; border: 2px dashed var(--gray); }
-        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-        .achievement-card { background: var(--dark); padding: 1rem; border-radius: 10px; border: 1px solid var(--gray); text-align: center; }
+        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .achievement-card { background: var(--dark); padding: 1rem; border-radius: 10px; border: 1px solid #1e2c3a; text-align: center; }
         .achievement-card.unlocked { border-color: #ffd700; background: #1a2200; }
         .achievement-icon { font-size: 2rem; margin-bottom: 0.5rem; filter: grayscale(1); }
         .achievement-card.unlocked .achievement-icon { filter: grayscale(0); }
         .achievement-progress { height: 4px; background: #333; border-radius: 2px; margin: 0.5rem 0; overflow: hidden; }
         .achievement-bar { height: 100%; background: #ffd700; transition: width 0.3s; }
-        .review-form { margin-bottom: 1.5rem; background: var(--dark); padding: 1rem; border-radius: 10px; }
-        .review-input { width: 100%; background: #111; border: 1px solid #444; color: var(--light); padding: 0.8rem; border-radius: 8px; margin: 0.5rem 0; resize: vertical; }
-        .star-btn { background: none; border: none; font-size: 1.5rem; color: #555; cursor: pointer; transition: 0.2s; }
+        .friend-section { margin-top: 1.5rem; background: var(--dark); padding: 1rem; border-radius: 10px; border: 1px solid #1e2c3a; }
+        .friend-tabs { display: flex; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid #1e2c3a; }
+        .friend-tab { background: none; border: none; color: #888; padding: 0.5rem 1rem; cursor: pointer; border-bottom: 2px solid transparent; }
+        .friend-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .friend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.8rem; }
+        .friend-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem; background: var(--gray); border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid #1e2c3a; }
+        .friend-item:hover { background: #1e2c3a; }
+        .friend-item img { width: 40px; height: 40px; border-radius: 50%; }
+        .friend-info { flex: 1; min-width: 0; }
+        .friend-info strong { font-size: 0.9rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-info span { font-size: 0.75rem; color: #888; }
+        .friend-actions { margin-left: auto; display: flex; gap: 0.3rem; align-items: center; }
+        .f-btn { padding: 4px 8px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.75rem; }
+        .f-btn.chat-btn { background: var(--accent); color: #fff; font-size: 1.1rem; padding: 2px 6px; }
+        .f-btn.accept { background: var(--primary); color: var(--darker); }
+        .f-btn.decline { background: var(--wrong); color: #fff; }
+        .avatar-section { text-align: center; margin: 1.5rem 0; }
+        .avatar-options { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .avatar-option input { display: none; }
+        .avatar-option img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid transparent; transition: 0.2s; }
+        .avatar-option input:checked + img { border-color: var(--primary); box-shadow: 0 0 8px var(--primary); }
+        .avatar-upload-box { margin: 1rem 0; padding: 1rem; background: var(--dark); border-radius: 10px; border: 2px dashed #1e2c3a; text-align: center; }
+        .review-form { margin-bottom: 1.5rem; background: var(--dark); padding: 1rem; border-radius: 10px; border: 1px solid #1e2c3a; }
+        .review-input { width: 100%; background: var(--gray); border: 1px solid #1e2c3a; color: var(--light); padding: 0.8rem; border-radius: 8px; margin: 0.5rem 0; resize: vertical; }
+        .star-btn { background: none; border: none; font-size: 1.5rem; color: #555; cursor: pointer; }
         .star-btn:hover, .star-btn.active { color: #ffd700; }
         .review-card { margin-bottom: 1rem; padding: 1rem; background: var(--dark); border-radius: 10px; border-left: 3px solid var(--accent); }
         .review-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
-        .review-avatar { width: 30px; height: 30px; border-radius: 50%; }
+        .review-avatar { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
         .clickable-user { cursor: pointer; color: var(--primary); }
         .auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 1rem; }
-        .auth-box { background: var(--darker); padding: 1.5rem; border-radius: 20px; width: 100%; max-width: 400px; border: 1px solid #444; }
+        .auth-box { background: var(--gray); padding: 1.5rem; border-radius: 20px; width: 100%; max-width: 400px; border: 1px solid #1e2c3a; }
         .auth-form { display: none; flex-direction: column; gap: 0.8rem; }
         .auth-form.active { display: flex; }
-        .auth-input { background: #222; border: 1px solid #444; color: var(--light); padding: 0.8rem; border-radius: 10px; }
+        .auth-input { background: var(--dark); border: 1px solid #1e2c3a; color: var(--light); padding: 0.8rem; border-radius: 10px; }
         .auth-btn { background: var(--primary); color: var(--darker); border: none; padding: 0.8rem; border-radius: 10px; font-weight: bold; cursor: pointer; }
         .guest-btn { background: var(--primary); color: var(--darker); border: none; padding: 0.8rem; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 0.5rem; width: 100%; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 1rem; }
-        .modal-content { background: var(--darker); padding: 1.5rem; border-radius: 20px; width: 100%; max-width: 500px; position: relative; }
+        .modal-content { background: var(--gray); padding: 1.5rem; border-radius: 20px; width: 100%; max-width: 500px; position: relative; }
         .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: #888; }
         .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 1rem 0; }
-        .option-btn { padding: 1rem; background: #2c2c2c; border: 1px solid #4a4a4a; color: white; border-radius: 12px; cursor: pointer; text-align: left; }
-        .option-btn.correct { background: var(--primary); color: #000; }
+        .option-btn { padding: 1rem; background: var(--dark); border: 1px solid #1e2c3a; color: white; border-radius: 12px; cursor: pointer; text-align: left; }
+        .option-btn.correct { background: var(--primary); color: var(--darker); }
         .option-btn.wrong { background: var(--wrong); }
         #quiz-feedback { margin: 0.5rem 0; min-height: 1.5rem; }
         .lesson-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 3000; padding: 1rem; }
         .lesson-modal.active { display: flex; }
-        .lesson-viewer { background: var(--darker); padding: 1.5rem; border-radius: 20px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
-        .code-block { background: #111; color: #a6e22e; padding: 0.8rem; border-radius: 6px; font-family: monospace; overflow-x: auto; margin: 0.8rem 0; white-space: pre; }
+        .lesson-viewer { background: var(--gray); padding: 1.5rem; border-radius: 20px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
+        .code-block { background: var(--dark); color: #a6e22e; padding: 0.8rem; border-radius: 6px; font-family: monospace; overflow-x: auto; margin: 0.8rem 0; white-space: pre; }
         .tip-box { background: #1a3322; border-left: 3px solid var(--accent); padding: 0.8rem; margin: 0.8rem 0; border-radius: 0 6px 6px 0; color: #ddd; }
-        .admin-table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--darker); border-radius: 10px; overflow: hidden; }
-        .admin-table th, .admin-table td { padding: 0.8rem; text-align: left; border-bottom: 1px solid var(--gray); }
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--gray); border-radius: 10px; overflow: hidden; border: 1px solid #1e2c3a; }
+        .admin-table th, .admin-table td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #1e2c3a; }
         .admin-btn { padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; border: none; }
         .btn-ban { background: #ff4757; color: #fff; }
-        .btn-reset { background: #00ccff; color: #000; }
+        .btn-reset { background: #2b5278; color: #fff; }
         .status-ban { color: #ff4757; font-weight: bold; }
         .status-active { color: #00ff88; }
+
+        /* TELEGRAM CHAT STYLES */
+        .chat-panel { position: fixed; right: -360px; top: 0; width: 360px; height: 100vh; background: #0e1621; border-left: 1px solid #17212b; transition: right 0.3s; z-index: 1500; display: flex; flex-direction: column; }
+        .chat-panel.open { right: 0; }
+        .chat-header { padding: 1rem; background: #17212b; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #0e1621; }
+        .chat-content { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; background: #0e1621; scroll-behavior: smooth; }
+        .msg-bubble { max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 0.95rem; line-height: 1.4; position: relative; word-wrap: break-word; }
+        .msg-sent { background: #2b5278; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg-received { background: #182533; color: #e0e0e0; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-time { font-size: 0.7rem; opacity: 0.7; float: right; margin-left: 8px; margin-top: 4px; }
+        .chat-input { background: #17212b; padding: 10px; display: none; gap: 8px; border-top: 1px solid #0e1621; align-items: center; }
+        .chat-input input { background: #242f3d; border: none; color: #fff; padding: 10px 15px; border-radius: 20px; flex: 1; outline: none; }
+        .chat-input button { background: #2b5278; color: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+        .chat-placeholder { color: #6b7785; text-align: center; margin-top: 2rem; font-size: 0.9rem; }
+        .site-footer { background: var(--gray); border-top: 1px solid #1e2c3a; padding: 2rem 1rem; text-align: center; margin-top: 2rem; }
+        .footer-logo { font-size: 1.4rem; font-weight: bold; color: var(--primary); margin-bottom: 0.5rem; }
+        .footer-desc { color: #888; margin-bottom: 1.5rem; font-size: 0.95rem; }
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .social-btn { color: #aaa; text-decoration: none; font-weight: 500; transition: 0.2s; padding: 6px 14px; border-radius: 20px; }
+        .social-btn:hover { color: var(--darker); background: var(--primary); }
+        .footer-copy { color: #555; font-size: 0.85rem; }
     </style>
 </head>
 <body>
@@ -109,267 +152,391 @@
     <div class="nav-group">
         <nav>
             <button onclick="showSection('home')" class="active" id="btn-home">Главная</button>
-            <button onclick="showSection('lessons')" id="btn-lessons">📖 Уроки</button>
             <button onclick="showSection('levels')" id="btn-levels">🎯 Уровни</button>
+            <button onclick="showSection('lessons')" id="btn-lessons">📖 Уроки</button>
             <button onclick="showSection('reviews')" id="btn-reviews">💬 Отзывы</button>
             <button onclick="showSection('profile')" id="btn-profile">👤 Профиль</button>
             <button onclick="showSection('admin')" id="btn-admin" style="display:none;">🛡️ Админ</button>
         </nav>
         <div id="user-panel" class="user-panel" style="display:none;">
-            <img id="user-avatar-small" class="user-avatar" alt="">
-            <span id="user-display-name" class="user-name"></span>
+            <img id="user-avatar-small" class="user-avatar" alt="" onclick="showMyProfile()">
+            <span id="user-display-name" class="user-name" onclick="showMyProfile()"></span>
+            <button class="btn-logout" onclick="openChat()">💬</button>
             <button class="btn-logout" onclick="logoutUser()">Выйти</button>
         </div>
     </div>
 </header>
 
 <main>
-    <!-- ГЛАВНАЯ -->
     <section id="home" class="section active">
-        <div class="hero">
-            <h1>Код — это просто</h1>
-            <p>200 практических задач по веб-разработке. Начни с уроков, закрепи на уровнях.</p>
-            <div>
-                <button class="btn-start" onclick="showSection('lessons')">📖 Начать обучение</button>
-                <button class="btn-secondary" onclick="showSection('levels')">🎯 К уровням</button>
-            </div>
-        </div>
+        <div class="hero"><h1>Код — это просто</h1><p>200 практических задач по веб-разработке. Начни с уроков, закрепи на уровнях.</p><div><button class="btn-start" onclick="showSection('levels')">🎯 Начать обучение</button><button class="btn-secondary" onclick="showSection('profile')">👤 Профиль</button></div></div>
         <div class="container">
             <h2 class="section-title">Почему программирование?</h2>
-            <div class="benefits-grid">
-                <div class="benefit-card"><div class="benefit-icon">💰</div><h3>Высокая зарплата</h3><p>Разработчики — одни из самых высокооплачиваемых специалистов</p></div>
-                <div class="benefit-card"><div class="benefit-icon">🌍</div><h3>Удалённая работа</h3><p>Свобода выбора места и графика работы</p></div>
-                <div class="benefit-card"><div class="benefit-icon">🚀</div><h3>Быстрый рост</h3><p>Вырасти от новичка до middle за 1-2 года</p></div>
-                <div class="benefit-card"><div class="benefit-icon">🎨</div><h3>Творчество</h3><p>Создавай сайты и сервисы своими руками</p></div>
-                <div class="benefit-card"><div class="benefit-icon">📈</div><h3>Востребованность</h3><p>IT-специалисты нужны везде и всегда</p></div>
-                <div class="benefit-card"><div class="benefit-icon">🧠</div><h3>Развитие мышления</h3><p>Логика, структура и решение сложных задач</p></div>
-            </div>
+            <div class="benefits-grid"><div class="benefit-card"><h3>💰 Зарплата</h3><p>Разработчики входят в топ-5 по доходу</p></div><div class="benefit-card"><h3>🌍 Удалёнка</h3><p>Работай из любой точки мира</p></div><div class="benefit-card"><h3>🚀 Рост</h3><p>От новичка до Middle за 1-2 года</p></div><div class="benefit-card"><h3>🎨 Творчество</h3><p>Создавай продукты своими руками</p></div></div>
             <h2 class="section-title">Популярность IT</h2>
-            <div class="stats-grid">
-                <div class="stat-item"><h3>26.9 млн</h3><p>разработчиков в мире</p></div>
-                <div class="stat-item"><h3>4.4 млн</h3><p>вакансий ежегодно</p></div>
-                <div class="stat-item"><h3>73%</h3><p>компаний ищут кадры</p></div>
-                <div class="stat-item"><h3>Top 5</h3><p>профессий по Forbes</p></div>
-            </div>
-            <h2 class="section-title">Лучшие отзывы</h2>
-            <div id="home-reviews-list" class="reviews-grid"></div>
+            <div class="stats-grid"><div class="stat-item"><h3>26.9 млн</h3><p>разработчиков в мире</p></div><div class="stat-item"><h3>4.4 млн</h3><p>вакансий ежегодно</p></div><div class="stat-item"><h3>73%</h3><p>компаний ищут кадры</p></div><div class="stat-item"><h3>Top 5</h3><p>профессий по Forbes</p></div></div>
+            <h2 class="section-title">Лучшие отзывы</h2><div id="home-reviews-list" class="reviews-grid"></div>
         </div>
     </section>
 
-    <!-- УРОКИ -->
-    <section id="lessons" class="section"><div class="container"><div class="lessons-header"><h2>Уроки 1–200</h2><div class="progress-info" id="lesson-progress">0/200 изучено</div></div><div id="lessons-grouped-wrapper"></div></div></section>
-
-    <!-- УРОВНИ -->
-    <section id="levels" class="section"><div class="container"><div class="levels-header"><h2>Уровни 1–200</h2><div class="progress-info" id="progressDisplay">0/200 пройдено</div><button class="btn-reset" onclick="resetProgress()">сбросить</button></div><div id="levels-grouped-wrapper"></div></div></section>
-
-    <!-- ОТЗЫВЫ -->
-    <section id="reviews" class="section"><div class="container reviews-container">
-        <h2 class="section-title">Отзывы учеников</h2>
-        <div id="review-form-container"></div>
-        <div id="reviews-list"></div>
+    <section id="levels" class="section"><div class="container">
+        <div class="section-tabs"><button class="tab-btn active" onclick="switchSection(0)">🌐 HTML & CSS</button><button class="tab-btn" onclick="switchSection(1)">⚡ JS Логика</button><button class="tab-btn" onclick="switchSection(2)">🧩 Advanced</button><button class="tab-btn" onclick="switchSection(3)">🚀 API & Tools</button></div>
+        <div class="progress-info" id="progressDisplay">0/200 пройдено</div>
+        <div class="snake-container" id="snake-path"></div>
     </div></section>
 
-    <!-- ПРОФИЛЬ -->
+    <section id="lessons" class="section"><div class="container">
+        <h2 class="section-title">📖 Уроки для новичков</h2>
+        <p style="text-align:center;color:#aaa;margin-bottom:1.5rem;">Изучи основы, прежде чем проходить уровни</p>
+        <div id="lessons-grid" class="lessons-grid"></div>
+    </div></section>
+
+    <section id="reviews" class="section"><div class="container reviews-container"><h2 class="section-title">Отзывы учеников</h2><div id="review-form-container"></div><div id="reviews-list"></div></div></section>
+
     <section id="profile" class="section"><div class="container profile-container">
-        <div id="public-profile-banner" style="display:none;background:#222;padding:0.8rem;border-radius:8px;text-align:center;margin-bottom:1rem;color:#aaa;">Чужой профиль</div>
-        <div class="profile-header">
-            <img id="profile-avatar-large" class="profile-avatar-large" alt="">
-            <div>
-                <h2 id="profile-nickname" style="margin:0;color:var(--primary);">@nickname</h2>
-                <div id="reg-date-display" style="font-size:0.8rem;color:#aaa;"></div>
-            </div>
-        </div>
+        <div id="public-profile-banner" style="display:none;background:var(--dark);padding:0.8rem;border-radius:8px;text-align:center;margin-bottom:1rem;color:#aaa;">👁️ Профиль другого пользователя</div>
+        <div class="profile-header"><img id="profile-avatar-large" class="profile-avatar-large" alt=""><div class="profile-info"><h2 id="profile-nickname">@nickname</h2><div class="profile-meta" id="profile-meta"></div></div><div id="profile-action-btn"></div></div>
         <div id="my-profile-data">
-            <div class="profile-stats">
-                <div class="stat-box"><div class="value" id="stat-completed">0</div><div class="label">Пройдено</div></div>
-                <div class="stat-box"><div class="value">200</div><div class="label">Всего</div></div>
-                <div class="stat-box"><div class="value" id="stat-percent">0%</div><div class="label">%</div></div>
-            </div>
-            <div class="avatar-section">
-                <h3>📸 Твой аватар</h3>
-                <div class="avatar-upload-box">
-                    <input type="file" id="avatar-upload" accept="image/*" style="display:none;">
-                    <button onclick="document.getElementById('avatar-upload').click()" style="background:var(--accent);color:#000;border:none;padding:0.6rem 1rem;border-radius:8px;cursor:pointer;">📁 Выбрать фото</button>
-                    <button id="upload-btn" onclick="handleFileUpload()" style="display:none;background:var(--primary);color:#000;border:none;padding:0.6rem 1rem;border-radius:8px;cursor:pointer;margin-left:0.5rem;">💾 Загрузить</button>
-                </div>
-                <div class="avatar-options">
-                    <label class="avatar-option"><input type="radio" name="avatar" value="default" onchange="changeAvatar('default')"><img src="https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128"></label>
-                    <label class="avatar-option"><input type="radio" name="avatar" value="avatar1" onchange="changeAvatar('avatar1')"><img src="https://i.pravatar.cc/150?img=12"></label>
-                    <label class="avatar-option"><input type="radio" name="avatar" value="avatar2" onchange="changeAvatar('avatar2')"><img src="https://i.pravatar.cc/150?img=33"></label>
-                    <label class="avatar-option"><input type="radio" name="avatar" value="avatar3" onchange="changeAvatar('avatar3')"><img src="https://i.pravatar.cc/150?img=59"></label>
-                </div>
-            </div>
+            <div class="profile-stats"><div class="stat-box"><div class="value" id="stat-completed">0</div><div class="label">Пройдено</div></div><div class="stat-box"><div class="value">200</div><div class="label">Всего</div></div><div class="stat-box"><div class="value" id="stat-percent">0%</div><div class="label">%</div></div></div>
+            <div class="avatar-section"><h3>📸 Аватар</h3><div class="avatar-upload-box"><input type="file" id="avatar-upload" accept="image/*" style="display:none;"><button onclick="document.getElementById('avatar-upload').click()" class="auth-btn">📁 Выбрать фото</button><button id="upload-btn" onclick="handleFileUpload()" style="display:none;margin-left:0.5rem;" class="auth-btn">💾 Загрузить</button></div><div class="avatar-options"><label class="avatar-option"><input type="radio" name="avatar" value="default" onchange="changeAvatar('default')"><img src="https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128"></label><label class="avatar-option"><input type="radio" name="avatar" value="avatar1" onchange="changeAvatar('avatar1')"><img src="https://i.pravatar.cc/150?img=12"></label><label class="avatar-option"><input type="radio" name="avatar" value="avatar2" onchange="changeAvatar('avatar2')"><img src="https://i.pravatar.cc/150?img=33"></label><label class="avatar-option"><input type="radio" name="avatar" value="avatar3" onchange="changeAvatar('avatar3')"><img src="https://i.pravatar.cc/150?img=59"></label></div></div>
             <div id="achievements-container" class="achievements-grid"></div>
-            <button id="btn-return-profile" style="display:none;margin-top:1.5rem;width:100%;padding:0.8rem;background:var(--accent);color:#000;border:none;border-radius:20px;cursor:pointer;" onclick="showMyProfile()">← Мой профиль</button>
+            <button id="btn-return-profile" style="display:none;margin-top:1rem;width:100%;padding:0.8rem;background:var(--accent);color:#fff;border:none;border-radius:20px;cursor:pointer;" onclick="showMyProfile()">← Мой профиль</button>
+        </div>
+        <div id="friends-section" style="display:none;margin-top:1.5rem;"><h3 style="margin:0 0 1rem;">👥 Друзья и заявки</h3>
+            <div style="margin-bottom:1rem; padding:1rem; background:var(--dark); border-radius:10px; border:1px solid #1e2c3a;"><h4 style="margin:0 0 0.5rem;">➕ Найти по ID</h4>
+                <div style="display:flex; gap:0.5rem;"><input type="text" id="search-friend-id" placeholder="Введите ID (CT-XXXXXX)" style="flex:1; background:var(--gray); border:1px solid #1e2c3a; color:#fff; padding:0.5rem; border-radius:6px;"><button class="auth-btn" style="padding:0.5rem 1rem;" onclick="searchFriend()">Найти</button></div>
+                <div id="search-result" style="margin-top:0.5rem; color:#888; font-size:0.9rem;"></div>
+            </div>
+            <div class="friend-tabs"><button class="friend-tab active" onclick="switchFriendTab('friends')">Друзья</button><button class="friend-tab" onclick="switchFriendTab('incoming')">Входящие</button><button class="friend-tab" onclick="switchFriendTab('outgoing')">Исходящие</button></div>
+            <div id="friends-list" class="friend-list"></div>
         </div>
     </div></section>
 
-    <!-- АДМИН -->
-    <section id="admin" class="section"><div class="container">
-        <h2 class="section-title">🛡️ Админ-панель</h2>
-        <div id="admin-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center;margin-bottom:2rem;"></div>
-        <div style="margin-top:2rem;"><h3>👥 Пользователи</h3><div id="admin-users" style="overflow-x:auto;"></div></div>
-        <div style="margin-top:2rem;"><h3>💬 Отзывы</h3><div id="admin-reviews" style="overflow-x:auto;"></div></div>
-    </div></section>
+    <section id="admin" class="section"><div class="container"><h2 class="section-title">🛡️ Админ-панель</h2><div id="admin-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center;margin-bottom:2rem;"></div><div style="margin-top:2rem;"><h3>👥 Пользователи</h3><div id="admin-users" style="overflow-x:auto;"></div></div><div style="margin-top:2rem;"><h3>💬 Отзывы</h3><div id="admin-reviews" style="overflow-x:auto;"></div></div></div></section>
 </main>
 
-<div id="auth-overlay" class="auth-overlay"><div class="auth-box">
-    <div style="display:flex;border-bottom:1px solid #444;margin-bottom:1rem;">
-        <button class="auth-tab" onclick="switchAuthTab('login')" style="flex:1;padding:0.5rem;background:none;border:none;color:#888;cursor:pointer;">Вход</button>
-        <button class="auth-tab" onclick="switchAuthTab('register')" style="flex:1;padding:0.5rem;background:none;border:none;color:#888;cursor:pointer;">Регистрация</button>
-    </div>
-    <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)"><input class="auth-input" id="login-identifier" placeholder="Никнейм или Email" required><input class="auth-input" id="login-password" type="password" placeholder="Пароль" required><div id="login-error" style="color:var(--wrong);font-size:0.8rem;min-height:1rem;"></div><button type="submit" class="auth-btn">Войти</button></form>
-    <form id="register-form" class="auth-form" onsubmit="handleRegister(event)"><input class="auth-input" id="register-nickname" placeholder="Никнейм" required><input class="auth-input" id="register-email" type="email" placeholder="Email" required><input class="auth-input" id="register-password" type="password" placeholder="Пароль" required><input class="auth-input" id="register-confirm" type="password" placeholder="Повтор" required><div id="register-error" style="color:var(--wrong);font-size:0.8rem;min-height:1rem;"></div><button type="submit" class="auth-btn">Зарегистрироваться</button></form>
-    <button class="guest-btn" onclick="enterAsGuest()">👤 Гость</button>
-</div></div>
+<footer class="site-footer"><div class="container"><div class="footer-logo">CodeTeacher_</div><p class="footer-desc">Учим код играючи. 200 практических задач для старта.</p><div class="social-links"><a href="https://youtube.com" target="_blank" class="social-btn">YouTube</a><a href="https://t.me/" target="_blank" class="social-btn">Telegram</a><a href="https://tiktok.com" target="_blank" class="social-btn">TikTok</a><a href="https://instagram.com" target="_blank" class="social-btn">Instagram</a></div><p class="footer-copy">&copy; 2026 CodeTeacher. Все права защищены.</p></div></footer>
 
-<div class="modal-overlay" id="quiz-modal"><div class="modal-content"><span class="close-btn" onclick="closeModal()">&times;</span><h2 id="quiz-title" style="margin-top:0;color:var(--primary);">Уровень X</h2><p id="quiz-question"></p><div class="options-grid" id="quiz-options"></div><p id="quiz-feedback"></p><div style="display:flex;gap:0.5rem;margin-top:1rem;"><button class="auth-btn" id="prev-btn" onclick="navigateLevel(-1)" style="flex:1;">←</button><button class="auth-btn" onclick="restartCurrentLevel()" style="background:var(--accent);color:#000;">↻</button><button class="auth-btn" id="next-btn" onclick="navigateLevel(1)" style="flex:1;">→</button></div></div></div>
+<div id="auth-overlay" class="auth-overlay"><div class="auth-box"><div style="display:flex;border-bottom:1px solid #1e2c3a;margin-bottom:1rem;"><button class="auth-tab" onclick="switchAuthTab('login')" style="flex:1;padding:0.5rem;background:none;border:none;color:#888;cursor:pointer;">Вход</button><button class="auth-tab" onclick="switchAuthTab('register')" style="flex:1;padding:0.5rem;background:none;border:none;color:#888;cursor:pointer;">Регистрация</button></div><form id="login-form" class="auth-form active" onsubmit="handleLogin(event)"><input class="auth-input" id="login-identifier" placeholder="Никнейм или Email" required><input class="auth-input" id="login-password" type="password" placeholder="Пароль" required><div id="login-error" style="color:var(--wrong);font-size:0.8rem;min-height:1rem;"></div><button type="submit" class="auth-btn">Войти</button></form><form id="register-form" class="auth-form" onsubmit="handleRegister(event)"><input class="auth-input" id="register-nickname" placeholder="Никнейм" required><input class="auth-input" id="register-email" type="email" placeholder="Email" required><input class="auth-input" id="register-password" type="password" placeholder="Пароль" required><input class="auth-input" id="register-confirm" type="password" placeholder="Повтор" required><div id="register-error" style="color:var(--wrong);font-size:0.8rem;min-height:1rem;"></div><button type="submit" class="auth-btn">Зарегистрироваться</button></form><button class="guest-btn" onclick="enterAsGuest()">👤 Гость</button></div></div>
+
+<div class="modal-overlay" id="quiz-modal"><div class="modal-content"><span class="close-btn" onclick="closeModal()">&times;</span><h2 id="quiz-title" style="margin-top:0;color:var(--primary);">Уровень X</h2><p id="quiz-question"></p><div class="options-grid" id="quiz-options"></div><p id="quiz-feedback"></p><div style="display:flex;gap:0.5rem;margin-top:1rem;"><button class="auth-btn" id="prev-btn" onclick="navigateLevel(-1)" style="flex:1;">←</button><button class="auth-btn" onclick="restartCurrentLevel()" style="background:var(--accent);color:#fff;">↻</button><button class="auth-btn" id="next-btn" onclick="navigateLevel(1)" style="flex:1;">→</button></div></div></div>
 <div id="lesson-modal" class="lesson-modal"><div class="lesson-viewer" id="lesson-viewer"></div></div>
+<div class="chat-panel" id="chatPanel"><div class="chat-header"><span>💬 Чат</span><button onclick="closeChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.5rem;">×</button></div><div class="chat-content" id="chatContent"></div><div class="chat-input" id="chatInputBox"><input type="text" id="msgInput" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div></div>
 
 <script>
     const API = 'http://localhost:3000/api';
-    let user = null, questions = [], lessonsDB = [], done = new Array(200).fill(false);
+    let user = null, questions = [], done = new Array(200).fill(false), currentSection = 0;
+    let friends = [], chatTarget = null, chatPoll = null, lessonsDB = [];
     const getEl = id => document.getElementById(id);
     const queryAll = sel => document.querySelectorAll(sel);
 
     document.addEventListener('DOMContentLoaded', loadApp);
 
     async function loadApp() {
-        try { questions = await (await fetch('questions.json')).json(); generateLessons(); }
-        catch { document.body.innerHTML = '<h1 style="color:red;text-align:center;padding:2rem;">❌ Ошибка: Нет questions.json. Запусти через Live Server.</h1>'; return; }
-
+        try { questions = await (await fetch('questions.json')).json(); generateLessons(); } catch { document.body.innerHTML = '<h1 style="color:red;text-align:center;padding:2rem;">❌ Нет questions.json. Запусти через Live Server.</h1>'; return; }
         const raw = localStorage.getItem('ct_session');
         if (raw) try { user = JSON.parse(raw); } catch {}
-
-        if (user?.isGuest) {
-            done = JSON.parse(localStorage.getItem('ct_guest_progress') || '[]');
-            if (done.length !== 200) done = new Array(200).fill(false);
-            showGuestUI();
-        } else if (user?.token) {
-            await fetchProfile();
-            if (user.isBanned) return showBanScreen();
-            showAuthUI();
-        } else { getEl('auth-overlay').style.display = 'flex'; }
-
-        renderLevels(); renderLessons(); updateProgressUI(); loadReviews(); loadTopReviews();
+        if (user?.isGuest) { done = JSON.parse(localStorage.getItem('ct_guest_progress') || '[]'); if (done.length !== 200) done = new Array(200).fill(false); showGuestUI(); }
+        else if (user?.token) {
+            try {
+                await fetchProfile();
+                if (user.isBanned) return showBanScreen();
+                showAuthUI();
+            } catch(e) { if(e.message.includes('403')) showBanScreen(); }
+        }
+        else { getEl('auth-overlay').style.display = 'flex'; }
+        renderSnake(); renderLessons(); updateProgressUI(); loadReviews(); loadTopReviews();
         if (user?.isAdmin) getEl('btn-admin').style.display = 'inline-block';
     }
 
     function showBanScreen() {
-        document.body.innerHTML = `
-      <div style="position:fixed;inset:0;background:rgba(0,0,0,0.95);display:flex;flex-direction:column;justify-content:center;align-items:center;color:red;text-align:center;padding:2rem;">
-        <h1 style="font-size:3rem;margin:0;">🔒 Аккаунт заблокирован</h1>
-        <p style="color:#aaa;font-size:1.2rem;margin-top:1rem;">Обратитесь в поддержку для разблокировки</p>
-        <button onclick="logoutUser()" style="margin-top:2rem;padding:0.8rem 2rem;background:var(--primary);color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">Выйти</button>
-      </div>`;
+        document.body.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,0.95);display:flex;flex-direction:column;justify-content:center;align-items:center;color:red;text-align:center;padding:2rem;"><h1 style="font-size:3rem;margin:0;">🔒 Аккаунт заблокирован</h1><p style="color:#aaa;font-size:1.2rem;margin-top:1rem;">Обратитесь в поддержку для разблокировки</p><button onclick="logoutUser()" style="margin-top:2rem;padding:0.8rem 2rem;background:var(--primary);color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">Выйти</button></div>`;
     }
+    function showAuthUI() { getEl('auth-overlay').style.display = 'none'; getEl('user-panel').style.display = 'flex'; getEl('user-avatar-small').src = getAvatarURL(user.avatar); getEl('user-display-name').textContent = `@${user.nickname}`; updateProfileUI(); }
+    function showGuestUI() { getEl('auth-overlay').style.display = 'none'; getEl('user-panel').style.display = 'flex'; getEl('user-avatar-small').src = getAvatarURL('default'); getEl('user-display-name').textContent = '👤 Гость'; getEl('btn-profile').style.display = 'none'; }
+    function getAvatarURL(n) { if (n?.startsWith('uploads/')) return `${API.replace('/api','')}/${n}`; const m = {default:'https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128',avatar1:'https://i.pravatar.cc/150?img=12',avatar2:'https://i.pravatar.cc/150?img=33',avatar3:'https://i.pravatar.cc/150?img=59'}; return m[n] || m.default; }
 
-    function showAuthUI() {
-        getEl('auth-overlay').style.display = 'none';
-        getEl('user-panel').style.display = 'flex';
-        getEl('user-avatar-small').src = getAvatarURL(user.avatar);
-        getEl('user-display-name').textContent = `@${user.nickname}`;
-        updateProfileUI();
-    }
-    function showGuestUI() {
-        getEl('auth-overlay').style.display = 'none';
-        getEl('user-panel').style.display = 'flex';
-        getEl('user-avatar-small').src = getAvatarURL('default');
-        getEl('user-display-name').textContent = '👤 Гость';
-        getEl('btn-profile').style.display = 'none';
-    }
-    function getAvatarURL(n) {
-        if (n?.startsWith('uploads/')) return `${API.replace('/api','')}/${n}`;
-        const m = {default:'https://ui-avatars.com/api/?name=U&background=00ff88&color=111&size=128',avatar1:'https://i.pravatar.cc/150?img=12',avatar2:'https://i.pravatar.cc/150?img=33',avatar3:'https://i.pravatar.cc/150?img=59'};
-        return m[n] || m.default;
-    }
-
-    // === НАВИГАЦИЯ ===
-    window.showSection = secId => {
-        if (user?.isBanned) return showBanScreen();
-        if (secId==='profile' && !user) return openAuth();
-        if (secId==='admin' && (!user || !user.isAdmin)) return openAuth();
-        queryAll('.section').forEach(s => s.classList.remove('active'));
-        queryAll('nav button').forEach(b => b.classList.remove('active'));
-        const sec = getEl(secId), btn = getEl('btn-'+secId);
-        if (sec) sec.classList.add('active');
-        if (btn) btn.classList.add('active');
-        if (secId==='admin') loadAdminData();
-    };
+    window.showSection = secId => { if (secId==='profile' && !user) return openAuth(); if (secId==='admin' && (!user || !user.isAdmin)) return openAuth(); queryAll('.section').forEach(s => s.classList.remove('active')); queryAll('nav button').forEach(b => b.classList.remove('active')); const sec = getEl(secId), btn = getEl('btn-'+secId); if (sec) sec.classList.add('active'); if (btn) btn.classList.add('active'); if (secId==='profile' && user) { showMyProfile(); loadFriends(); } if (secId==='admin') loadAdminData(); };
     function openAuth() { getEl('auth-overlay').style.display = 'flex'; }
 
-    // === АВТОРИЗАЦИЯ ===
-    window.switchAuthTab = t => {
-        queryAll('.auth-tab').forEach((b,i) => b.style.color = t===['login','register'][i] ? 'var(--primary)' : '#888');
-        queryAll('.auth-form').forEach((f,i) => f.classList.toggle('active', t===['login','register'][i]));
-        if(getEl('login-error')) getEl('login-error').textContent = '';
-        if(getEl('register-error')) getEl('register-error').textContent = '';
-    };
-    window.handleLogin = async e => {
-        e.preventDefault();
-        try {
-            const r = await fetch(`${API}/login`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:getEl('login-identifier').value.trim(),password:getEl('login-password').value})});
-            const d = await r.json(); if(!r.ok) throw new Error(d.error);
-            user = {...d,isGuest:false}; localStorage.setItem('ct_session',JSON.stringify(user));
-            await fetchProfile(); if(user.isBanned) return showBanScreen();
-            showAuthUI(); renderLevels(); renderLessons(); updateProgressUI(); loadReviews(); loadTopReviews();
-            if(d.isAdmin) getEl('btn-admin').style.display='inline-block';
-        } catch(e) { getEl('login-error').textContent = e.message; }
-    };
-    window.handleRegister = async e => {
-        e.preventDefault();
-        const n=getEl('register-nickname').value.trim(), em=getEl('register-email').value.trim().toLowerCase(), p=getEl('register-password').value, c=getEl('register-confirm').value, err=getEl('register-error'); err.textContent='';
-        if(n.length<3||n.length>20||!/^[a-zA-Z0-9_]+$/.test(n)) return err.textContent='Ник: 3-20, a-z 0-9 _';
-        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err.textContent='Неверный email';
-        if(p.length<6) return err.textContent='Пароль мин. 6';
-        if(p!==c) return err.textContent='Пароли не совпадают';
-        try {
-            const r = await fetch(`${API}/register`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:n,email:em,password:p})});
-            const d = await r.json(); if(!r.ok) throw new Error(d.error);
-            getEl('login-identifier').value=n; getEl('login-password').value=p; window.handleLogin({preventDefault:()=>{}});
-        } catch(e) { err.textContent=e.message; }
-    };
-    window.enterAsGuest = () => { user={isGuest:true,nickname:'Гость',avatar:'default'}; localStorage.setItem('ct_session',JSON.stringify(user)); done=new Array(200).fill(false); showGuestUI(); renderLevels(); renderLessons(); updateProgressUI(); loadReviews(); loadTopReviews(); };
+    window.switchAuthTab = t => { queryAll('.auth-tab').forEach((b,i) => b.style.color = t===['login','register'][i] ? 'var(--primary)' : '#888'); queryAll('.auth-form').forEach((f,i) => f.classList.toggle('active', t===['login','register'][i])); if(getEl('login-error')) getEl('login-error').textContent = ''; if(getEl('register-error')) getEl('register-error').textContent = ''; };
+    window.handleLogin = async e => { e.preventDefault(); try { const r = await fetch(`${API}/login`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:getEl('login-identifier').value.trim(),password:getEl('login-password').value})}); const d = await r.json(); if(!r.ok) throw new Error(d.error); user = {...d,isGuest:false}; localStorage.setItem('ct_session',JSON.stringify(user)); await fetchProfile(); if(user.isBanned) return showBanScreen(); showAuthUI(); renderSnake(); renderLessons(); updateProgressUI(); loadReviews(); loadTopReviews(); if(d.isAdmin) getEl('btn-admin').style.display='inline-block'; } catch(e) { getEl('login-error').textContent = e.message; } };
+    window.handleRegister = async e => { e.preventDefault(); const n=getEl('register-nickname').value.trim(), em=getEl('register-email').value.trim().toLowerCase(), p=getEl('register-password').value, c=getEl('register-confirm').value, err=getEl('register-error'); err.textContent=''; if(n.length<3||n.length>20||!/^[a-zA-Z0-9_]+$/.test(n)) return err.textContent='Ник: 3-20, a-z 0-9 _'; if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err.textContent='Неверный email'; if(p.length<6) return err.textContent='Пароль мин. 6'; if(p!==c) return err.textContent='Пароли не совпадают'; try { const r = await fetch(`${API}/register`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:n,email:em,password:p})}); const d = await r.json(); if(!r.ok) throw new Error(d.error); getEl('login-identifier').value=n; getEl('login-password').value=p; window.handleLogin({preventDefault:()=>{}}); } catch(e) { err.textContent=e.message; } };
+    window.enterAsGuest = () => { user={isGuest:true,nickname:'Гость',avatar:'default'}; localStorage.setItem('ct_session',JSON.stringify(user)); done=new Array(200).fill(false); showGuestUI(); renderSnake(); renderLessons(); updateProgressUI(); loadReviews(); loadTopReviews(); };
     window.logoutUser = () => { localStorage.removeItem('ct_session'); user=null; done=new Array(200).fill(false); location.reload(); };
 
-    async function fetchProfile() {
-        if(!user?.token) return;
-        try { const r=await fetch(`${API}/profile`,{headers:{Authorization:`Bearer ${user.token}`}}); if(r.ok){const d=await r.json(); user.avatar=d.avatar; user.isAdmin=d.isAdmin; user.isBanned=d.isBanned; done=d.progress.levels; updateProfileUI(d); updateProgressUI(); if(d.isAdmin) getEl('btn-admin').style.display='inline-block';} } catch {}
-    }
+    async function fetchProfile() { if(!user?.token) return; try { const r=await fetch(`${API}/profile`,{headers:{Authorization:`Bearer ${user.token}`}}); if(r.ok){const d=await r.json(); user.avatar=d.avatar; user.isAdmin=d.isAdmin; user.isBanned=d.isBanned; user.uniqueId=d.uniqueId; done=d.progress.levels; updateProgressUI(); if(d.isAdmin) getEl('btn-admin').style.display='inline-block';} else if(r.status===403) throw new Error('403'); } catch(e) { if(e.message==='403') { user.isBanned=true; showBanScreen(); } } }
 
-    // === ПРОФИЛЬ ===
-    function updateProfileUI(d) {
+    function updateProfileUI(d, isSelf=true) {
         d=d||user; getEl('profile-nickname').textContent=`@${d.nickname||''}`; getEl('profile-avatar-large').src=getAvatarURL(d.avatar);
-        if(d.createdAt) getEl('reg-date-display').textContent=`📅 Регистрация: ${new Date(d.createdAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}`;
+        getEl('profile-meta').innerHTML = `ID: ${d.uniqueId || '---'} | 📅 ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('ru-RU') : ''}`;
         const c=d.progress?d.progress.completed:done.filter(v=>v).length; getEl('stat-completed').textContent=c; getEl('stat-percent').textContent=`${Math.round(c/200*100)}%`;
-        const ach=[{n:'HTML & CSS',s:0,e:50,i:'🌐'},{n:'JS Логика',s:50,e:100,i:'⚡'},{n:'Advanced',s:100,e:150,i:'🧩'},{n:'API',s:150,e:200,i:'🚀'}];
+        const ach=[{n:'HTML & CSS',s:0,e:50,i:'🌐'},{n:'JS Логика',s:50,e:100,i:'⚡'},{n:'Advanced',s:100,e:150,i:'🧩'},{n:'API & Tools',s:150,e:200,i:'🚀'}];
         getEl('achievements-container').innerHTML=ach.map(a=>{const cnt=done.slice(a.s,a.e).filter(v=>v).length;return `<div class="achievement-card ${cnt>=50?'unlocked':''}"><div class="achievement-icon">${a.i}</div><div>${a.n}</div><div class="achievement-progress"><div class="achievement-bar" style="width:${(cnt/50)*100}%"></div></div><div>${cnt}/50 ${cnt>=50?'✅':'🔒'}</div></div>`;}).join('');
-        queryAll('input[name="avatar"]').forEach(r=>r.checked=(r.value===d.avatar));
+        if(isSelf) { getEl('public-profile-banner').style.display = 'none'; getEl('btn-return-profile').style.display = 'none'; getEl('profile-action-btn').innerHTML = ''; getEl('friends-section').style.display = 'block'; loadFriends(); }
+        else { getEl('public-profile-banner').style.display = 'block'; getEl('btn-return-profile').style.display = 'block'; getEl('friends-section').style.display = 'none'; let btn = `<button class="auth-btn" onclick="viewUserProfile('${d.nickname.replace(/'/g,"\\'")}', '${d.avatar}')">👁️ Посмотреть</button>`;
+            if(d.friendStatus === 'friends') btn = '<span style="color:#00ff88;">✅ Друзья</span>';
+            else if(d.friendStatus === 'outgoing') btn = '<span style="color:#ffd700;">📤 Заявка отправлена</span>';
+            else if(d.friendStatus === 'incoming') btn = `<button class="auth-btn" onclick="acceptFriend(${d.id}, '${d.nickname.replace(/'/g,"\\'")}', '${d.avatar}')">✅ Принять заявку</button>`;
+            else if(!user?.isGuest && d.nickname !== user.nickname) btn = `<button class="auth-btn" onclick="sendFriendRequest('${d.uniqueId}')">➕ В друзья</button>`;
+            getEl('profile-action-btn').innerHTML = btn; }
     }
-    window.showMyProfile = () => { getEl('public-profile-banner').style.display='none'; getEl('my-profile-data').style.display='block'; getEl('btn-return-profile').style.display='none'; updateProfileUI(); };
-    window.viewUserProfile = async (nick,av) => { window.showSection('profile'); getEl('public-profile-banner').style.display='block'; getEl('my-profile-data').style.display='none'; getEl('btn-return-profile').style.display='block'; getEl('profile-nickname').textContent=`@${nick}`; getEl('profile-avatar-large').src=getAvatarURL(av); getEl('reg-date-display').textContent=''; getEl('stat-completed').textContent='...'; try{const r=await fetch(`${API}/profile/${encodeURIComponent(nick)}`);if(r.ok){const d=await r.json();getEl('reg-date-display').textContent=`📅 ${new Date(d.createdAt).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}`;getEl('stat-completed').textContent=d.completed||0;getEl('stat-percent').textContent=`${Math.round((d.completed||0)/200*100)}%`;}}catch{} };
+    window.showMyProfile = () => { updateProfileUI(user, true); };
+    window.viewUserProfile = async (nick, av) => { showSection('profile'); getEl('profile-nickname').textContent=`@${nick}`; getEl('profile-avatar-large').src=getAvatarURL(av); getEl('profile-meta').textContent='Загрузка...'; try { const r = await fetch(`${API}/profile/${encodeURIComponent(nick)}`, { headers: user?.token ? { Authorization: `Bearer ${user.token}` } : {} }); if(r.ok) { updateProfileUI(await r.json(), false); } } catch {} };
 
-    // === АВАТАР ===
-    getEl('avatar-upload').addEventListener('change', function(){if(this.files[0]) getEl('upload-btn').style.display='inline-block';});
-    window.handleFileUpload = async () => { if(!user?.token) return; const file=getEl('avatar-upload').files[0]; if(!file) return; getEl('upload-btn').textContent='⏳'; const fd=new FormData(); fd.append('avatar',file); try{const r=await fetch(`${API}/profile/avatar/upload`,{method:'POST',headers:{Authorization:`Bearer ${user.token}`},body:fd}); const d=await r.json(); if(!r.ok) throw new Error(d.error); user.avatar=d.avatar; user.token=d.token; localStorage.setItem('ct_session',JSON.stringify(user)); getEl('profile-avatar-large').src=getEl('user-avatar-small').src=getAvatarURL(d.avatar); getEl('upload-btn').style.display='none'; getEl('upload-btn').textContent='💾 Загрузить'; updateProfileUI();}catch(e){alert(e.message);getEl('upload-btn').textContent='💾 Загрузить';} };
-    window.changeAvatar = async n => { if(user?.isGuest){user.avatar=n;localStorage.setItem('ct_session',JSON.stringify(user));getEl('user-avatar-small').src=getEl('profile-avatar-large').src=getAvatarURL(n);return;} try{const r=await fetch(`${API}/profile/avatar`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({avatar:n})});if(r.ok){const d=await r.json();user.avatar=d.avatar;user.token=d.token;localStorage.setItem('ct_session',JSON.stringify(user));getEl('user-avatar-small').src=getEl('profile-avatar-large').src=getAvatarURL(n);updateProfileUI();}}catch{} };
+    window.sendFriendRequest = async (targetId) => { if(!user?.token) return; try { const r = await fetch(`${API}/friends/request`, {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({targetId})}); const d = await r.json(); if(!r.ok) throw new Error(d.error); viewUserProfile(getEl('profile-nickname').textContent.replace('@',''), getEl('profile-avatar-large').src); loadFriends(); } catch(e) { alert(e.message); } };
+    window.acceptFriend = async (reqId, nick, av) => { try { const r = await fetch(`${API}/friends/accept`, {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({requesterId:reqId})}); const d = await r.json(); if(!r.ok) throw new Error(d.error); loadFriends(); viewUserProfile(nick, av); } catch(e) { alert(e.message); } };
 
-    // === ПРОГРЕСС И УРОВНИ ===
-    async function saveProgress() { if(user?.isGuest) localStorage.setItem('ct_guest_progress',JSON.stringify(done)); else if(user?.token) await fetch(`${API}/progress`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({levels:done})}); updateProgressUI(); renderLevels(); }
-    window.resetProgress = () => { if(confirm('Сбросить прогресс?')){done=new Array(200).fill(false);saveProgress();} };
-    function updateProgressUI() { const c=done.filter(v=>v).length; getEl('progressDisplay').textContent=`${c}/200 пройдено`; getEl('lesson-progress').textContent=`${c}/200 изучено`; }
-    function renderLevels() { const w=getEl('levels-grouped-wrapper'); w.innerHTML=''; [{n:'🌐 HTML & CSS',s:0,e:50},{n:'⚡ JS Логика',s:50,e:100},{n:'🧩 Advanced',s:100,e:150},{n:'🚀 API',s:150,e:200}].forEach(t=>{const s=document.createElement('div');s.className='topic-section';s.innerHTML=`<div class="topic-title">${t.n}</div><div class="levels-row"></div>`;const r=s.lastChild;for(let i=t.s;i<t.e;i++){const c=document.createElement('div');c.className=`level-circle ${done[i]?'completed':''}`;c.textContent=i-t.s+1;c.onclick=()=>openQuiz(i);r.appendChild(c);}w.appendChild(s);}); }
+    window.switchFriendTab = tab => { queryAll('.friend-tab').forEach(b=>b.classList.toggle('active',b.textContent.includes(tab==='friends'?'Друзья':tab==='incoming'?'Входящие':'Исходящие'))); loadFriends(tab); };
+    async function loadFriends(tab='friends') { if(!user?.token) return; try { const r = await fetch(`${API}/friends/list`, {headers:{Authorization:`Bearer ${user.token}`}}); const d = await r.json(); const list = d[tab] || []; getEl('friends-list').innerHTML = list.length === 0 ? '<p style="color:#888;text-align:center;grid-column:1/-1;">Пусто</p>' : list.map(f => `
+      <div class="friend-item">
+        <img src="${getAvatarURL(f.avatar)}" onclick="viewUserProfile('${f.nickname.replace(/'/g,"\\'")}','${f.avatar}')" style="cursor:pointer;">
+        <div class="friend-info" onclick="viewUserProfile('${f.nickname.replace(/'/g,"\\'")}','${f.avatar}')" style="cursor:pointer;">
+          <strong>@${f.nickname}</strong><span>${f.unique_id}</span>
+        </div>
+        <div class="friend-actions">
+          ${tab==='friends'?`<button class="f-btn chat-btn" onclick="event.stopPropagation(); openChatWith(${f.id}, '${f.nickname.replace(/'/g,"\\'")}')">💬</button><button class="f-btn decline" onclick="event.stopPropagation();removeFriend(${f.id})">❌</button>`:''}
+          ${tab==='incoming'?`<button class="f-btn accept" onclick="event.stopPropagation();acceptFriend(${f.id}, '${f.nickname.replace(/'/g,"\\'")}', '${f.avatar}')">✅</button><button class="f-btn decline" onclick="event.stopPropagation();declineFriend(${f.id})">❌</button>`:''}
+          ${tab==='outgoing'?`<button class="f-btn decline" onclick="event.stopPropagation();removeFriend(${f.id})">❌</button>`:''}
+        </div>
+      </div>`).join(''); } catch {} }
+    window.removeFriend = async id => { try { await fetch(`${API}/friends/remove`, {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({friendId:id})}); loadFriends(); } catch {} };
+    window.declineFriend = async id => { try { await fetch(`${API}/friends/decline`, {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({requesterId:id})}); loadFriends(); } catch {} };
 
-    // === УРОКИ ===
-    function generateLessons() {
-        const m=[{title:"Что такое HTML?",theory:"📘 HTML — язык разметки...",example:"<!DOCTYPE html>",tip:"💡 Сохрани как index.html",quiz:0},{title:"Ссылки <a>",theory:"📘 `<a href='...'>` создаёт ссылку...",example:"<a href='https://google.com'>Google</a>",tip:"⚠️ Добавляй rel='noopener'",quiz:1},{title:"Заголовки h1-h6",theory:"📘 h1 — главный...",example:"<h1>Тема</h1>",tip:"❌ Не только для размера",quiz:2},{title:"Списки",theory:"📘 `<ul>` — маркированный, `<ol>` — нумерованный...",example:"<ul><li>HTML</li></ul>",tip:"💡 Основа меню",quiz:3},{title:"Картинки <img>",theory:"📘 `<img src='...' alt='...'>`...",example:"<img src='photo.jpg' alt='Описание'>",tip:"🔍 Без alt теряешь SEO",quiz:4}];
-        for(let i=0;i<200;i++){if(i<m.length){lessonsDB.push(m[i]);continue;}const q=questions[i]||{q:`Вопрос ${i+1}`};lessonsDB.push({title:q.q.replace('?',''),theory:`Урок ${i+1}. Теория к вопросу: "${q.q}"`,example:`// Пример\nconsole.log('Task ${i+1}');`,tip:"Совет: попробуй выполнить задание.",quiz:i});}
+    window.searchFriend = async () => { const id = getEl('search-friend-id').value.trim(); if(!id) return; const resBox = getEl('search-result'); resBox.textContent = 'Поиск...'; try { const r = await fetch(`${API}/users/search/${id}`, {headers:{Authorization:`Bearer ${user.token}`}}); const d = await r.json(); if(!r.ok) throw new Error(d.error); resBox.innerHTML = `Найден: <strong>@${d.nickname}</strong> <button class="auth-btn" style="padding:2px 8px; font-size:0.8rem;" onclick="sendFriendRequest('${d.unique_id}')">Добавить</button>`; } catch(e) { resBox.textContent = e.message; } };
+
+    window.switchSection = sec => { currentSection=sec; queryAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===sec)); renderSnake(); renderLessons(); };
+    function renderSnake() { const wrap = getEl('snake-path'); wrap.innerHTML = ''; const s = currentSection * 50, e = s + 50; let html = '', rowIdx = 0; for(let i = s; i < e; i += 3) { const isReverse = rowIdx % 2 === 1; const rowLevels = []; for(let j = 0; j < 3 && (i+j) < e; j++) rowLevels.push(i+j); if(isReverse) rowLevels.reverse(); html += `<div class="snake-row" style="${isReverse ? 'flex-direction: row-reverse;' : ''}">`; rowLevels.forEach(idx => { const status = done[idx] ? 'completed' : (idx > 0 && !done[idx-1] && idx>=s ? 'locked' : ''); html += `<div class="snake-node ${status}" onclick="${status!=='locked'?`openQuiz(${idx})`:''}">${idx-s+1}</div>`; }); html += `</div>`; if(i + 3 < e) html += `<div class="snake-connector"></div>`; rowIdx++; } wrap.innerHTML = html; }
+
+    const lessonsDB = [
+        // === 🌐 HTML & CSS (0-49) ===
+        {title:"Что такое HTML?",theory:"📘 HTML — это скелет любого сайта. Он состоит из тегов, которые говорят браузеру, где заголовок, где текст, а где картинка.",example:"<!DOCTYPE html>\n<html><body><h1>Привет!</h1></body></html>","tip":"💡 Сохрани код в файл index.html и открой в браузере.","quiz":0},
+        {title:"Теги и элементы",theory:"📘 Тег — это инструкция в угловых скобках. Парные теги имеют открытие `<p>` и закрытие `</p>`. Одиночные `<img>` закрываются сами.",example:"<p>Текст в абзаце</p>\n<img src=\"logo.png\">","tip":"⚠️ Не забывай закрывать парные теги, иначе страница сломается.","quiz":1},
+        {title:"Атрибуты тегов",theory:"📘 Атрибуты добавляют тегам свойства. Пишутся внутри открывающего тега: `href`, `src`, `class`, `id`.",example:"<a href=\"https://google.com\" target=\"_blank\">Ссылка</a>","tip":"🔑 Значения атрибутов всегда в кавычках.","quiz":2},
+        {title:"Head и Body",theory:"📘 `<head>` хранит служебную информацию (кодировка, заголовок вкладки, стили). `<body>` — всё, что видит пользователь.",example:"<html>\n<head><title>Мой сайт</title></head>\n<body>Контент</body>\n</html>","tip":"🔍 То, что в `<head>`, не отображается на странице.","quiz":3},
+        {title:"Заголовки h1-h6",theory:"📘 h1 — главный заголовок (один на страницу). h2-h6 — подзаголовки. Помогают поисковикам понимать структуру.",example:"<h1>Тема</h1>\n<h2>Раздел</h2>\n<h3>Подраздел</h3>","tip":"❌ Не используй заголовки только для увеличения шрифта.","quiz":4},
+        {title:"Абзацы <p>",theory:"📘 Тег `<p>` создаёт блок текста. Браузер автоматически добавляет отступы сверху и снизу.",example:"<p>Первый абзац.</p>\n<p>Второй абзац с переносом.</p>","tip":"💡 Внутри `<p>` нельзя вкладывать блочные элементы вроде `<div>`.","quiz":5},
+        {title:"Переносы и линии",theory:"📘 `<br>` — принудительный перенос строки. `<hr>` — горизонтальная линия-разделитель.",example:"Строка 1<br>Строка 2\n<hr>\nДругой раздел","tip":"⚠️ `<br>` — одиночный тег, закрывать не нужно.","quiz":6},
+        {title:"Жирный и курсив",theory:"📘 `<strong>` и `<em>` — семантические (важно для SEO и доступности). `<b>` и `<i>` — только визуальные.",example:"<strong>Важно!</strong> <em>Акцент</em>\n<b>Жирный</b> <i>Курсив</i>","tip":"🔍 Поисковики любят `<strong>` больше, чем `<b>`.","quiz":7},
+        {title:"Ссылки <a>",theory:"📘 Превращают текст или картинку в кликабельный мост. `href` указывает адрес перехода.",example:"<a href=\"page.html\">На страницу</a>\n<a href=\"https://youtube.com\">YouTube</a>","tip":"🛡️ Всегда добавляй `rel=\"noopener\"` к ссылкам с `target=\"_blank\"`.","quiz":8},
+        {title:"Картинки <img>",theory:"📘 Встраивает изображения. `src` — путь к файлу, `alt` — текстовое описание для незрячих и SEO.",example:"<img src=\"photo.jpg\" alt=\"Закат на море\">","tip":"🔍 Без `alt` картинка невидима для скринридеров и Google.","quiz":9},
+        {title:"Атрибут alt",theory:"📘 Описывает содержимое картинки словами. Если картинка не загрузится, браузер покажет этот текст.",example:"<img src=\"chart.png\" alt=\"График роста продаж за 2025\">","tip":"🚀 Пиши `alt` так, чтобы слепой пользователь понял суть.","quiz":10},
+        {title:"Списки <ul> и <ol>",theory:"📘 `<ul>` — маркированный (точки), `<ol>` — нумерованный (цифры). Внутри всегда `<li>`.",example:"<ul><li>HTML</li><li>CSS</li></ul>\n<ol><li>Шаг 1</li></ol>","tip":"💡 Списки — основа навигации и структурирования контента.","quiz":11},
+        {title:"Таблицы <table>",theory:"📘 Для табличных данных. `<tr>` — строка, `<th>` — заголовок, `<td>` — ячейка.",example:"<table>\n<tr><th>Имя</th><th>Возраст</th></tr>\n<tr><td>Анна</td><td>25</td></tr>\n</table>","tip":"🚫 Никогда не вёрстай макет сайта таблицами!","quiz":12},
+        {title:"Формы <form>",theory:"📘 Собирают данные от пользователя. `action` — куда слать, `method` — как (GET/POST).",example:"<form action=\"/api\" method=\"POST\">\n<input name=\"email\">\n<button>Отправить</button>\n</form>","tip":"🔒 Пароли отправляй только через `POST`.","quiz":13},
+        {title:"Поля ввода <input>",theory:"📘 Универсальный тег. Тип меняется через `type`: text, password, email, number, checkbox, radio.",example:"<input type=\"text\" placeholder=\"Имя\">\n<input type=\"email\" required>","tip":"💡 `placeholder` показывает подсказку до ввода.","quiz":14},
+        {title:"Кнопки <button>",theory:"📘 `type=\"submit\"` отправляет форму, `type=\"button\"` — обычная кнопка для JS.",example:"<button type=\"submit\">Сохранить</button>\n<button type=\"reset\">Очистить</button>","tip":"⚠️ Если тип не указан, по умолчанию это `submit`.","quiz":15},
+        {title:"Выпадающий список <select>",theory:"📘 Создаёт меню выбора. Внутри `<option value='...'>`.",example:"<select name=\"city\">\n<option value=\"msk\">Москва</option>\n<option value=\"spb\">Питер</option>\n</select>","tip":"💡 На сервер уходит `value`, а пользователь видит текст внутри тега.","quiz":16},
+        {title:"Многострочный текст <textarea>",theory:"📘 Для больших текстов (комментарии, сообщения). Не использует `value`, текст пишется между тегами.",example:"<textarea rows=\"4\" cols=\"50\">\nПривет, это отзыв...\n</textarea>","tip":"🔍 Размеры задаются атрибутами `rows` и `cols` или CSS.","quiz":17},
+        {title:"Подписи <label>",theory:"📘 Связывает текст с полем ввода через `for=\"id\"`. Клик по тексту активирует поле.",example:"<label for=\"email\">Email:</label>\n<input id=\"email\" type=\"email\">","tip":"💡 Обязательно используй `label` для доступности.","quiz":18},
+        {title:"Группировка <fieldset>",theory:"📘 Объединяет поля формы в логическую группу с заголовком `<legend>`.",example:"<fieldset>\n<legend>Личные данные</legend>\n<input name=\"name\">\n</fieldset>","tip":"🔍 Помогает скринридерам понимать контекст полей.","quiz":19},
+        {title:"Мета-теги <meta>",theory:"📘 В `<head>` задают кодировку, описание для поиска, настройки масштабирования.",example:"<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width\">","tip":"🔍 Без `viewport` сайт будет мелким на телефонах.","quiz":20},
+        {title:"Заголовок вкладки <title>",theory:"📘 Текст, который отображается на вкладке браузера и в результатах поиска.",example:"<title>CodeTeacher — Учим код</title>","tip":"💡 Делай его уникальным и до 60 символов.","quiz":21},
+        {title:"Семантическая вёрстка",theory:"📘 Использование тегов по смыслу: `<header>`, `<main>`, `<article>`, `<footer>`. Улучшает SEO и доступность.",example:"<main>\n<article><h2>Новость</h2><p>Текст</p></article>\n</main>","tip":"🔍 Поисковики лучше индексируют семантические страницы.","quiz":22},
+        {title:"Подвал <footer>",theory:"📘 Содержит копирайт, контакты, ссылки на документы. Может быть несколько на странице.",example:"<footer>&copy; 2026 CodeTeacher</footer>","tip":"💡 Используй `&copy;` вместо `(c)`.","quiz":23},
+        {title:"Навигация <nav>",theory:"📘 Помечает блок с основными ссылками. Обычно это меню сайта.",example:"<nav><a href=\"/\">Главная</a><a href=\"/about\">О нас</a></nav>","tip":"🔍 Один главный `<nav>` на страницу.","quiz":24},
+        {title:"Блочный vs Строчный",theory:"📘 Блочные (`div`, `p`, `h1`) занимают всю ширину. Строчные (`span`, `a`, `img`) — только по контенту.",example:"<div>Блок</div>\n<span>Строчный</span>","tip":"💡 `display` в CSS меняет это поведение.","quiz":25},
+        {title:"Комментарии в HTML",theory:"📘 Скрывают код от браузера. Полезно для заметок разработчика.",example:"<!-- Это комментарий -->\n<p>Видимый текст</p>","tip":"⚠️ Не оставляй в комментариях пароли или ключи.","quiz":26},
+        {title:"Спецсимволы HTML",theory:"📘 `&`, `<`, `>` имеют значение в разметке. Используй сущности: `&amp;`, `&lt;`, `&gt;`.",example:"<p>10 &lt; 20</p>\n<p>Ctrl &amp; S</p>","tip":"📝 `&nbsp;` — неразрывный пробел.","quiz":27},
+        {title:"Встраивание <iframe>",theory:"📘 Вставляет другую веб-страницу внутрь текущей. Часто используется для видео или карт.",example:"<iframe src=\"https://example.com\" width=\"400\" height=\"300\"></iframe>","tip":"⚠️ Не все сайты разрешают встраивание (защита X-Frame-Options).","quiz":28},
+        {title:"Медиа <audio> и <video>",theory:"📘 Встраивают файлы напрямую. Атрибут `controls` добавляет кнопки управления.",example:"<video src=\"clip.mp4\" controls></video>\n<audio src=\"song.mp3\" controls></audio>","tip":"💡 Для тяжёлых видео лучше использовать YouTube/Vimeo.","quiz":29},
+        {title:"Что такое CSS?",theory:"📘 Cascading Style Sheets управляет внешним видом: цветами, шрифтами, отступами, анимациями.",example:"p { color: blue; font-size: 16px; }","tip":"🎨 HTML — структура, CSS — стиль.","quiz":30},
+        {title:"Способы подключения CSS",theory:"📘 1. Inline (в теге `style`). 2. Internal (тег `<style>`). 3. External (файл `.css` через `<link>`).",example:"<link rel=\"stylesheet\" href=\"style.css\">","tip":"🔍 Внешний файл — лучший способ для реальных проектов.","quiz":31},
+        {title:"Селекторы ID и Class",theory:"📘 `#id` — уникальный элемент (один на страницу). `.class` — переиспользуемый стиль.",example:"#header { background: black; }\n.btn { padding: 10px; }","tip":"💡 `class` можно применять к множеству элементов.","quiz":32},
+        {title:"Комбинаторы селекторов",theory:"📘 `div p` (внутри), `div > p` (прямой потомок), `div + p` (следующий сосед), `div ~ p` (все соседи).",example:"nav > a { color: white; }","tip":"🔍 Используй `>` для точного выбора.","quiz":33},
+        {title:"Цвета в CSS",theory:"📘 Можно задавать именами (`red`), HEX (`#ff0000`), RGB (`rgb(255,0,0)`), HSL.",example:".box { background: #2c3e50; color: rgba(255,255,255,0.8); }","tip":"💡 HEX короче, RGBA позволяет добавить прозрачность.","quiz":34},
+        {title:"Фон элемента",theory:"📘 `background-color`, `background-image`, `background-size: cover` растягивает картинку.",example:".hero { background: url('bg.jpg') center/cover no-repeat; }","tip":"🔍 `center/cover` — сокращение для позиции и размера.","quiz":35},
+        {title:"Границы border",theory:"📘 `border: ширина стиль цвет;`. Стили: `solid`, `dashed`, `dotted`, `none`.",example:".card { border: 2px solid #ddd; border-radius: 8px; }","tip":"💡 `border-radius` скругляет углы.","quiz":36},
+        {title:"Отступы Margin и Padding",theory:"📘 `margin` — отступ снаружи. `padding` — отступ внутри. Формат: top right bottom left.",example:".box { margin: 10px; padding: 20px 15px; }","tip":"⚠️ `padding` увеличивает размер элемента!","quiz":37},
+        {title:"Box-sizing",theory:"📘 `border-box` включает padding и border в общую ширину/высоту. Спасает вёрстку от поломок.",example:"* { box-sizing: border-box; }","tip":"🛡️ Всегда ставь это в начале CSS.","quiz":38},
+        {title:"Размеры Width/Height",theory:"📘 Задают ширину и высоту. Можно в `px`, `%`, `rem`, `vw/vh`.",example:".container { width: 90%; max-width: 1200px; }","tip":"💡 Используй `max-width` для адаптивности.","quiz":39},
+        {title:"Шрифты font-family",theory:"📘 Указывает приоритетные шрифты. Всегда добавляй запасной `sans-serif`.",example:"body { font-family: 'Inter', Arial, sans-serif; }","tip":"🔍 Подключай кастомные шрифты через Google Fonts.","quiz":40},
+        {title:"Размер текста font-size",theory:"📘 Лучше использовать `rem` или `em` для масштабирования. `1rem` = 16px по умолчанию.",example:"h1 { font-size: 2.5rem; }\nsmall { font-size: 0.875rem; }","tip":"💡 Относительные единицы упрощают адаптивность.","quiz":41},
+        {title:"Выравнивание текста",theory:"📘 `text-align` работает для строчного контента. `justify` растягивает по ширине.",example:".center { text-align: center; }","tip":"⚠️ Не центрирует блочные элементы (для них margin: 0 auto).","quiz":42},
+        {title:"Межстрочный интервал",theory:"📘 `line-height` управляет расстоянием между строками. Улучшает читаемость.",example:"p { line-height: 1.6; }","tip":"💡 Значение без единиц = множитель от размера шрифта.","quiz":43},
+        {title:"Декорация текста",theory:"📘 `text-decoration` добавляет подчёркивание, зачёркивание, надчёркивание.",example":"a { text-decoration: none; }\ndel { text-decoration: line-through; }","tip":"🔍 У ссылок по умолчанию стоит `underline`.","quiz":44},
+    {title:"Свойство display",theory:"📘 Управляет типом блока: `block` (новая строка), `inline` (в строке), `inline-block`, `none` (скрывает).",example:"span { display: inline-block; width: 100px; }","tip":"💡 `display: none` полностью удаляет из потока.","quiz":45},
+    {title:"Позиционирование",theory:"📘 `relative` (относительно себя), `absolute` (относительно ближайшего relative-родителя), `fixed` (окно браузера).",example:".popup { position: absolute; top: 10px; right: 10px; }","tip":"🔍 `absolute` вылетает из потока.","quiz":46},
+    {title:"Z-index",theory:"📘 Управляет наложением слоёв. Работает только у элементов с `position` (не static).",example:".modal { position: fixed; z-index: 1000; }","tip":"⚠️ Чем выше число, тем выше слой.","quiz":47},
+    {title:"Переполнение overflow",theory:"📘 Что делать, если контент не влезает: `visible` (показать), `hidden` (обрезать), `scroll` (полоса прокрутки).",example:".box { overflow: hidden; }","tip":"💡 `overflow: hidden` часто используют для скругления углов у картинок.","quiz":48},
+    {title:"Float и Clear",theory:"📘 Старый способ обтекания текстом. `float: left/right`. `clear: both` сбрасывает обтекание.",example:"img { float: left; margin-right: 10px; }","tip":"🚫 В современной вёрстке используй Flexbox/Grid.","quiz":49},
+
+    // === ⚡ JavaScript Логика (50-99) ===
+    {title:"Переменные let и const",theory:"📘 `let` можно менять, `const` нельзя. Забудь про `var`.",example:"let age = 20;\nage = 21;\nconst name = 'Alex';","tip":"💡 Всегда начинай с `const`. Меняй на `let` только если нужно.","quiz":50},
+    {title:"Типы данных",theory:"📘 JS знает: `string`, `number`, `boolean`, `null`, `undefined`, `object`, `symbol`.",example:"console.log(typeof 42); // 'number'\nconsole.log(typeof 'hi'); // 'string'","tip":"🔍 `typeof null` вернёт `'object'` (исторический баг).","quiz":51},
+    {title:"Строки",theory:"📘 Текст в кавычках. Можно склеивать `+` или использовать шаблонные строки `` ` ``.",example:"const name = 'Nikita';\nconsole.log(`Привет, ${name}!`);","tip":"💡 Обратные кавычки позволяют вставлять переменные через `${}`.","quiz":52},
+    {title:"Числа и Math",theory:"📘 Все числа — `number`. `Math` содержит округления, степени, корни.",example:"console.log(Math.round(4.6)); // 5\nconsole.log(Math.random()); // 0...1","tip":"🔍 Для точных финансов используй целые числа (копейки).","quiz":53},
+    {title:"Логические значения",theory:"📘 `true` и `false`. Результат сравнений и условий.",example:"console.log(5 > 3); // true\nconsole.log(Boolean('')); // false","tip":"💡 Пустая строка, 0, null, undefined считаются `false`.","quiz":54},
+    {title:"null vs undefined",theory:"📘 `undefined` — переменная создана, но значения нет. `null` — значение явно пустое.",example:"let x;\nconsole.log(x); // undefined\nlet y = null;","tip":"🔍 `null` ставят вручную, `undefined` даёт браузер.","quiz":55},
+    {title:"Операторы",theory:"📘 `+ - * / %` (остаток). `++` и `--` увеличивают/уменьшают на 1.",example:"console.log(10 % 3); // 1\nlet i = 0; i++;","tip":"💡 `%` часто используют для проверки чётности: `x % 2 === 0`.","quiz":56},
+    {title:"Сравнение == и ===",theory:"📘 `==` сравнивает с приведением типов. `===` строго (и значение, и тип).",example:"console.log('5' == 5); // true\nconsole.log('5' === 5); // false","tip":"🛡️ Всегда используй `===` и `!==`.","quiz":57},
+    {title:"Логические операторы",theory:"📘 `&&` (И), `||` (ИЛИ), `!` (НЕ). Выполняются слева направо.",example:"console.log(true && false); // false\nconsole.log(true || false); // true","tip":"💡 `||` возвращает первое истинное значение.","quiz":58},
+    {title:"Условия if/else",theory:"📘 Выполняет код, если условие истинно. `else` — если ложно.",example:"if (age >= 18) {\n  console.log('Взрослый');\n} else {\n  console.log('Ребёнок');\n}","tip":"🔍 В условии можно писать любое выражение.","quiz":59},
+    {title:"Тернарный оператор",theory:"📘 Сокращённая запись if/else: `условие ? да : нет`.",example:"const status = age >= 18 ? 'adult' : 'kid';","tip":"💡 Используй для простых присваиваний.","quiz":60},
+    {title:"Switch",theory:"📘 Удобно для множества сравнений одной переменной.",example:"switch(day) {\n  case 1: console.log('Пн'); break;\n  default: console.log('Др.');\n}","tip":"⚠️ Не забывай `break`, иначе выполнит всё ниже.","quiz":61},
+    {title:"Цикл while",theory:"📘 Повторяет код, пока условие истинно. Опасен вечным циклом!",example:"let i = 0;\nwhile(i < 3) {\n  console.log(i);\n  i++;\n}","tip":"🔍 Всегда меняй переменную в теле цикла.","quiz":62},
+    {title:"Цикл for",theory:"📘 Стандартный цикл: `for (начало; условие; шаг)`.",example:"for(let i=0; i<3; i++) {\n  console.log(i);\n}","tip":"💡 Идеален для перебора массивов по индексам.","quiz":63},
+    {title:"Цикл for...of",theory:"📘 Перебирает значения итерируемых объектов (массивы, строки).",example:"const arr = ['a', 'b'];\nfor(let val of arr) {\n  console.log(val);\n}","tip":"🔍 Не работает с обычными объектами `{}`.","quiz":64},
+    {title:"Функции function",theory:"📘 Блок кода, который можно вызывать многократно.",example:"function greet(name) {\n  return `Привет, ${name}`;\n}\nconsole.log(greet('Мир'));","tip":"💡 `return` возвращает результат и останавливает функцию.","quiz":65},
+    {title:"Стрелочные функции",theory:"📘 Короткий синтаксис: `(params) => { тело }`.",example:"const sum = (a, b) => a + b;\nconsole.log(sum(2, 3)); // 5","tip":"🔍 У них нет своего `this`.","quiz":66},
+    {title:"Параметры и аргументы",theory:"📘 Параметры — в объявлении, аргументы — при вызове. Можно задавать значения по умолчанию.",example:"function power(x, y=2) {\n  return x ** y;\n}\nconsole.log(power(3)); // 9","tip":"💡 Аргументы хранятся в объекте `arguments`.","quiz":67},
+    {title:"Оператор return",theory:"📘 Возвращает значение из функции. Без него функция возвращает `undefined`.",example:"function add(a, b) {\n  return a + b;\n  console.log('Не выполнится');\n}","tip":"⚠ `return` сразу выходит из функции.","quiz":68},
+    {title:"Область видимости (Scope)",theory:"📘 Переменные видны внутри блока `{}`, где созданы. `var` игнорирует блочную область.",example:"if(true) {\n  let x = 5;\n}\nconsole.log(x); // Ошибка","tip":"💡 Используй `let/const` для изоляции переменных.","quiz":69},
+    {title:"Замыкания (Closures)",theory:"📘 Функция запоминает переменные из места своего создания, даже если вызывается в другом месте.",example:"function counter() {\n  let c = 0;\n  return () => ++c;\n}\nconst inc = counter();","tip":"🔍 Основа приватных данных и модулей.","quiz":70},
+    {title:"Массивы Arrays",theory:"📘 Упорядоченные списки данных. Индексы начинаются с 0.",example:"const fruits = ['apple', 'banana'];\nconsole.log(fruits[0]); // 'apple'","tip":"💡 Длина: `arr.length`. Последний элемент: `arr.at(-1)`.","quiz":71},
+    {title:"Методы push/pop",theory:"📘 `push()` добавляет в конец, `pop()` удаляет последний. Меняют исходный массив.",example:"const stack = [1];\nstack.push(2); // [1, 2]\nstack.pop();   // [1]","tip":"🔍 `unshift()` и `shift()` работают с началом массива.","quiz":72},
+    {title:"map, filter, reduce",theory:"📘 `map` трансформирует, `filter` оставляет по условию, `reduce` сворачивает в одно значение.",example:"[1,2,3].map(x=>x*2); // [2,4,6]\n[1,2,3].filter(x=>x>1); // [2,3]","tip":"💡 Они не меняют исходный массив, возвращают новый.","quiz":73},
+    {title:"Объекты Objects",theory:"📘 Хранят данные в парах `ключ: значение`. Ключи — строки или символы.",example:"const user = {\n  name: 'Alex',\n  age: 25\n};","tip":"🔍 Доступ: `user.name` или `user['name']`.","quiz":74},
+    {title:"Методы объектов",theory:"📘 `Object.keys()`, `Object.values()`, `Object.entries()`.",example:"const obj = {a:1, b:2};\nconsole.log(Object.keys(obj)); // ['a','b']","tip":"💡 `for...in` перебирает ключи объекта.","quiz":75},
+    {title:"Деструктуризация",theory:"📘 Распаковка данных из массива или объекта в переменные.",example:"const {name, age} = user;\nconst [a, b] = [10, 20];","tip":"🔍 Можно задавать значения по умолчанию: `{role='user'}=obj`.","quiz":76},
+    {title:"Spread и Rest",theory:"📘 `...` распаковывает (spread) или собирает (rest) элементы.",example:"const arr = [1,2];\nconst copy = [...arr, 3];\nfunction sum(...args) { return args.reduce((a,b)=>a+b); }","tip":"💡 Rest собирает все остальные аргументы в массив.","quiz":77},
+    {title:"Шаблонные строки",theory:"📘 Обратные кавычки `` ` `` позволяют переносы строк и вставку `${выражений}`.",example:"const msg = `Привет,\nты ${age} лет.`;","tip":"🔍 Не нужно использовать `+` для склейки.","quiz":78},
+    {title:"Приведение типов",theory:"📘 JS автоматически конвертирует типы при операциях. `+'5'` → 5, `5+[]` → '5'.",example:"console.log(2 + '2'); // '22'\nconsole.log(2 - '2'); // 0","tip":"⚠️ Явно используй `Number()`, `String()`, `Boolean()`.","quiz":79},
+    {title:"Строгий режим 'use strict'",theory:"📘 Включает проверки: запрещает необъявленные переменные, дубликаты параметров.",example:"'use strict';\nx = 5; // Ошибка","tip":"💡 В модулях включён автоматически.","quiz":80},
+    {title:"Console методы",theory:"📘 `log`, `warn`, `error`, `table`, `time`. Для отладки.",example:"console.warn('Внимание');\nconsole.table([{a:1}, {a:2}]);","tip":"🔍 Не оставляй `console.log` в продакшене.","quiz":81},
+    {title:"Alert, Prompt, Confirm",theory:"📘 Всплывающие окна браузера. Блокируют выполнение кода.",example:"const name = prompt('Имя?');\nif(confirm('Точно?')) alert('Ок');","tip":"⚠️ Используй только для простых скриптов, не для сайтов.","quiz":82},
+    {title:"DOM: что это?",theory:"📘 Document Object Model — представление HTML в виде дерева объектов, которыми управляет JS.",example:"console.log(document.body);","tip":"🔍 `document` — корневой объект.","quiz":83},
+    {title:"querySelector",theory:"📘 Ищет первый элемент по CSS-селектору. Возвращает `null`, если не нашёл.",example:"const btn = document.querySelector('.btn');","tip":"💡 Быстрее и удобнее `getElementById`.","quiz":84},
+    {title:"getElementById",theory:"📘 Ищет элемент по `id`. Работает очень быстро.",example:"const header = document.getElementById('main');","tip":"🔍 `#` в селекторе не нужен.","quiz":85},
+    {title:"createElement",theory:"📘 Создаёт новый узел в памяти. Чтобы показать, нужно добавить в DOM.",example:"const div = document.createElement('div');\ndiv.textContent = 'Новый';","tip":"💡 Потом используй `append()` или `appendChild()`.","quiz":86},
+    {title:"Добавление в DOM",theory:"📘 `append()`, `prepend()`, `before()`, `after()` вставляют элементы.",example:"document.body.append(div);","tip":"🔍 `append` принимает несколько аргументов и строки.","quiz":87},
+    {title:"innerHTML vs textContent",theory:"📘 `innerHTML` парсит HTML-теги. `textContent` вставляет только текст (безопаснее).",example:"el.textContent = '<b>Жирный</b>'; // Покажет теги\nel.innerHTML = '<b>Жирный</b>'; // Отрендерит жирный","tip":"⚠️ `innerHTML` опасен для пользовательских данных (XSS).","quiz":88},
+    {title:"classList",theory:"📘 Управление CSS-классами: `add()`, `remove()`, `toggle()`, `contains()`.",example:"el.classList.toggle('active');","tip":"💡 `toggle` добавляет, если нет, и убирает, если есть.","quiz":89},
+    {title:"Стилизация через style",theory:"📘 `element.style.свойство = 'значение'`. camelCase для составных имён.",example:"el.style.backgroundColor = 'red';\nel.style.fontSize = '1.2rem';","tip":"🔍 Лучше менять классы, а не inline-стили.","quiz":90},
+    {title:"События (Events)",theory:"📘 Реакция на действия: клик, наведение, ввод, загрузка.",example:"btn.addEventListener('click', () => {\n  alert('Клик!');\n});","tip":"💡 `addEventListener` позволяет вешать много обработчиков.","quiz":91},
+    {title:"Click события",theory:"📘 Самый частый тип. `onclick` (старый), `addEventListener` (современный).",example:"btn.addEventListener('click', handleClick);","tip":"🔍 Не используй `onclick=\"...\"` в HTML.","quiz":92},
+    {title:"Form события",theory:"📘 `submit`, `change`, `input`, `focus`, `blur`. Отслеживают взаимодействие с полями.",example:"form.addEventListener('submit', e => {\n  e.preventDefault();\n});","tip":"⚠️ Всегда отменяй стандартную отправку формы через `preventDefault()`.","quiz":93},
+    {title:"Объект события (Event)",theory:"📘 Передаётся в обработчик первым аргументом. Содержит данные: `target`, `key`, `clientX`.","example":"input.addEventListener('input', e => {\n  console.log(e.target.value);\n});","tip":"💡 `e.target` — элемент, на котором произошло событие.","quiz":94},
+    {title:"preventDefault",theory:"📘 Отменяет действие браузера по умолчанию (переход по ссылке, отправка формы).",example:"a.addEventListener('click', e => e.preventDefault());","tip":"🔍 Не блокирует всплытие.","quiz":95},
+    {title:"stopPropagation",theory:"📘 Останавливает всплытие события вверх по DOM-дереву.",example":"child.addEventListener('click', e => e.stopPropagation());","tip":"⚠️ Используй осторожно, ломает делегирование.","quiz":96},
+        {title:"Делегирование событий",theory:"📘 Вешаем обработчик на родителя, а `e.target` определяет, куда кликнули.",example:"ul.addEventListener('click', e => {\n  if(e.target.tagName === 'LI') console.log(e.target.textContent);\n});","tip":"💡 Экономит память и работает для динамических элементов.","quiz":97},
+        {title:"setTimeout",theory:"📘 Запускает функцию один раз через указанное время (мс).",example:"setTimeout(() => console.log('Прошло 2с'), 2000);","tip":"⚠️ Не гарантирует точное время.","quiz":98},
+        {title:"setInterval",theory:"📘 Запускает функцию повторно с интервалом.",example:"const id = setInterval(() => console.log('Tick'), 1000);\nclearInterval(id); // Остановка","tip":"💡 Всегда сохраняй ID для очистки.","quiz":99},
+
+        // === 🧩 Advanced JS & DOM (100-149) ===
+        {title:"JSON формат",theory:"📘 JavaScript Object Notation. Строковое представление объектов для обмена данными.",example:"const str = '{\"name\":\"Alex\"}';\nconst obj = JSON.parse(str);","tip":"🔍 `JSON.stringify(obj)` превращает объект в строку.","quiz":100},
+        {title:"Fetch API",theory:"📘 Современный способ делать HTTP-запросы. Возвращает Promise.",example:"fetch('/api/data')\n.then(r => r.json())\n.then(d => console.log(d));","tip":"💡 Проверяй `res.ok`, иначе ошибки 404/500 не поймаются.","quiz":101},
+        {title:"Async / Await",theory:"📘 Синтаксический сахар над Promise. Делает асинхронный код похожим на синхронный.",example:"async function load() {\n  const res = await fetch('/api');\n  const data = await res.json();\n}","tip":"🔍 `await` работает только внутри `async function`.","quiz":102},
+        {title:"Промисы (Promises)",theory:"📘 Объект, представляющий будущий результат. Состояния: `pending`, `fulfilled`, `rejected`.",example:"new Promise((resolve, reject) => {\n  setTimeout(resolve, 1000);\n}).then(() => console.log('Готово'));","tip":"💡 `then` для успеха, `catch` для ошибки.","quiz":103},
+        {title:"Обработка ошибок",theory:"📘 `try { код } catch (e) { обработка }`. Ловит синхронные и асинхронные ошибки.",example:"try {\n  JSON.parse('bad');\n} catch(e) {\n  console.error(e.message);\n}","tip":"🔍 В async/await оборачивай `await` в try/catch.","quiz":104},
+        {title:"LocalStorage",theory:"📘 Хранит данные в браузере без срока. Только строки. Лимит ~5МБ.",example:"localStorage.setItem('theme', 'dark');\nconst t = localStorage.getItem('theme');","tip":"⚠️ Не храни пароли и токены!","quiz":105},
+        {title:"SessionStorage",theory:"📘 Как LocalStorage, но очищается при закрытии вкладки.",example:"sessionStorage.setItem('temp', 'value');","tip":"💡 Идеален для черновиков форм.","quiz":106},
+        {title:"Cookies",theory:"📘 Маленькие данные, отправляемые на сервер с каждым запросом. Имеют срок жизни.",example:"document.cookie = 'user=alex; max-age=3600';","tip":"🔍 `HttpOnly` куки недоступны через JS (безопасность).","quiz":107},
+        {title:"URL API",theory:"📘 Парсит и создаёт ссылки безопасно.",example:"const url = new URL('https://site.com?q=js');\nconsole.log(url.searchParams.get('q')); // 'js'","tip":"💡 `URLSearchParams` удобнее ручной работы со строками.","quiz":108},
+        {title:"Объект Date",theory:"📘 Работа с датами и временем.",example:"const now = new Date();\nconsole.log(now.getFullYear());","tip":"🔍 Месяцы считаются с 0 (Январь = 0).","quiz":109},
+        {title:"Math продвинутый",theory:"📘 `Math.floor`, `ceil`, `random`, `min`, `max`, `pow`.",example:"const rand = Math.floor(Math.random() * 10) + 1;","tip":"💡 `Math.round` округляет по правилам математики.","quiz":110},
+        {title:"Регулярные выражения",theory:"📘 Паттерны для поиска и замены текста. `/pattern/flags`.",example:"const re = /\\d+/g;\n'abc123'.match(re); // ['123']","tip":"🔍 `\\d` = цифра, `\\w` = буква/цифра, `.` = любой символ.","quiz":111},
+        {title:"Методы строк",theory:"📘 `slice`, `substring`, `replace`, `split`, `trim`, `includes`.",example:"'Hello World'.split(' '); // ['Hello', 'World']","tip":"💡 Строки в JS неизменяемы.","quiz":112},
+        {title:"Сортировка массивов",theory:"📘 `sort()` сортирует как строки по умолчанию. Для чисел нужна функция сравнения.",example:"[10, 2, 5].sort((a,b) => a - b);","tip":"⚠️ `sort` меняет исходный массив!","quiz":113},
+        {title:"Set и Map",theory:"📘 `Set` — коллекция уникальных значений. `Map` — объект с любыми ключами.",example:"const set = new Set([1, 1, 2]); // {1, 2}\nconst map = new Map().set('a', 1);","tip":"🔍 `Map` сохраняет порядок вставки.","quiz":114},
+        {title:"WeakMap / WeakSet",theory:"📘 Хранят ссылки на объекты, не мешая сборщику мусора их удалять.",example:"const wm = new WeakMap();\nwm.set(domNode, {data: 'info'});","tip":"💡 Нельзя итерировать. Используй для кэшей DOM.","quiz":115},
+        {title:"Генераторы",theory:"📘 Функции `function*`, которые можно приостанавливать через `yield`.",example:"function* gen() {\n  yield 1; yield 2;\n}\nconst g = gen();","tip":"🔍 Возвращают итератор с методом `next()`.","quiz":116},
+        {title:"Итераторы",theory:"📘 Объекты с методом `[Symbol.iterator]()`. Позволяют использовать `for...of`.",example:"const arr = [1,2];\nfor(let x of arr) {}","tip":"💡 Строки и массивы — итерируемые.","quiz":117},
+        {title:"Классы (Classes)",theory:"📘 Синтаксический сахар над прототипами. `class`, `constructor`, `methods`.",example:"class User {\n  constructor(name) { this.name = name; }\n  greet() { console.log(this.name); }\n}","tip":"🔍 Методы не требуют `function`.","quiz":118},
+        {title:"Наследование",theory:"📘 `extends` и `super`. Дочерний класс получает методы родителя.",example:"class Admin extends User {\n  constructor(name) { super(name); }\n}","tip":"💡 `super()` обязательно в конструкторе потомка.","quiz":119},
+        {title:"Статические методы",theory:"📘 `static` принадлежат классу, а не экземплярам. Вызываются через `Class.method()`.",example:"class MathHelper {\n  static sum(a, b) { return a + b; }\n}","tip":"🔍 Не имеют доступа к `this` экземпляра.","quiz":120},
+        {title:"Модули (Import/Export)",theory:"📘 Разделение кода на файлы. `export`, `import`.",example:"// lib.js\nexport const PI = 3.14;\n// main.js\nimport { PI } from './lib.js';","tip":"⚠️ Требует `<script type=\"module\">` или сборщика.","quiz":121},
+        {title:"Хранилища: сравнение",theory:"📘 LocalStorage (долго), SessionStorage (вкладка), Cookies (сервер), IndexedDB (большие данные).",example:"if(localStorage.getItem('token')) { ... }","tip":"💡 Для авторизации используй `httpOnly` cookies.","quiz":122},
+        {title:"Canvas основы",theory:"📘 2D рисование через JS. Растровая графика.",example:"const ctx = c.getContext('2d');\nctx.fillRect(10, 10, 50, 50);","tip":"🔍 При зуме пикселизируется.","quiz":123},
+        {title:"SVG основы",theory:"📘 Векторная графика в HTML. Масштабируется без потери качества.",example:"<svg><circle cx=\"50\" cy=\"50\" r=\"40\"/></svg>","tip":"💡 Можно стилизовать через CSS.","quiz":124},
+        {title:"Geolocation API",theory:"📘 Запрос координат пользователя. Требует HTTPS и разрешения.",example:"navigator.geolocation.getCurrentPosition(pos => {\n  console.log(pos.coords.latitude);\n});","tip":"⚠️ На десктопе точность низкая (по IP).","quiz":125},
+        {title:"History API",theory:"📘 Управление историей браузера без перезагрузки. `pushState`, `replaceState`.",example:"history.pushState({}, '', '/new-page');","tip":"🔍 Основа SPA-роутинга.","quiz":126},
+        {title:"Drag & Drop",theory:"📘 Перетаскивание элементов. События `dragstart`, `drop`, `dragover`.",example:"el.addEventListener('drop', e => {\n  e.preventDefault();\n  // логика\n});","tip":"💡 `e.dataTransfer` хранит данные.","quiz":127},
+        {title:"Clipboard API",theory:"📘 Копирование в буфер обмена. Асинхронное, требует разрешения.",example:"navigator.clipboard.writeText('Текст');","tip":"🔍 Фоллбэк для старых: `document.execCommand('copy')`.","quiz":128},
+        {title:"Notifications API",theory:"📘 Системные уведомления браузера. Требуют разрешения пользователя.",example:"Notification.requestPermission().then(p => {\n  if(p==='granted') new Notification('Привет!');\n});","tip":"⚠️ Не спамь, иначе пользователь заблокирует.","quiz":129},
+        {title:"Intersection Observer",theory:"📘 Отслеживает появление элемента в области видимости. Эффективнее скролл-ивентов.",example:"const obs = new IntersectionObserver(entries => {\n  entries.forEach(e => console.log(e.isIntersecting));\n});","tip":"💡 Идеален для lazy loading и анимаций при скролле.","quiz":130},
+        {title:"Resize Observer",theory:"📘 Реагирует на изменение размеров элементов.",example:"const ro = new ResizeObserver(entries => {\n  console.log(entries[0].contentRect.width);\n});","tip":"🔍 Не блокирует поток, работает асинхронно.","quiz":131},
+        {title:"Mutation Observer",theory:"📘 Отслеживает изменения DOM (добавление узлов, атрибуты).",example:"const mo = new MutationObserver(mutations => {\n  console.log('DOM изменился');\n});","tip":"⚠️ Не используй для частых изменений.","quiz":132},
+        {title:"Web Workers",theory:"📘 Фоновые потоки JS. Не имеют доступа к DOM. Для тяжёлых вычислений.",example:"const w = new Worker('worker.js');\nw.postMessage('Start');","tip":"💡 Общение через `postMessage` и `onmessage`.","quiz":133},
+        {title:"Service Workers",theory:"🦸 Прокси между браузером и сетью. Кэшируют, работают оффлайн, отправляют пуши.",example:"self.addEventListener('install', e => {\n  // кэширование\n});","tip":"⚠️ Требуют HTTPS. Работают даже при закрытой вкладке.","quiz":134},
+        {title:"WebSockets",theory:"📘 Двустороннее постоянное соединение. Чаты, игры, биржи. Протокол `ws://`.",example:"const ws = new WebSocket('ws://server');\nws.onmessage = e => console.log(e.data);","tip":"🔍 Меньше оверхеда, чем HTTP-опросы.","quiz":135},
+        {title:"Server-Sent Events",theory:"📘 Односторонний поток данных от сервера. Проще WebSockets, работает поверх HTTP.",example:"const evt = new EventSource('/stream');\nevt.onmessage = e => console.log(e.data);","tip":"💡 Автоматически переподключается при обрыве.","quiz":136},
+        {title:"WebRTC основы",theory:"🦾 Peer-to-peer соединение для видео/аудио и данных без сервера-посредника.",example:"// Требует signal-сервер для обмена метаданными","tip":"🔍 Используется в Zoom, Discord, Google Meet.","quiz":137},
+        {title:"IndexedDB",theory:"🦾 Встроенная NoSQL база в браузере. Хранит гигабайты, объекты, бинарные данные.",example:"const db = indexedDB.open('myDB', 1);","tip":"⚠️ Асинхронный API, сложнее LocalStorage.","quiz":138},
+        {title:"Performance API",theory:"📊 Измеряет метрики скорости: FCP, LCP, время запросов.",example:"performance.mark('start');\n// ... код ...\nperformance.measure('task', 'start');","tip":"💡 Отправляй метрики в аналитику (RUM).","quiz":139},
+        {title:"Доступность (ARIA)",theory:"♿ Атрибуты для скринридеров: `role`, `aria-label`, `aria-hidden`. Семантика > ARIA.",example:"<button aria-label=\"Закрыть окно\">✖️</button>","tip":"🔍 Тестируй с выключенным монитором.","quiz":140},
+        {title:"Адаптивные картинки",theory:"🖼️ `srcset` и `sizes` подбирают картинку под экран. Экономит трафик.",example:"<img src=\"s.jpg\" srcset=\"m.jpg 800w, l.jpg 1200w\" sizes=\"(max-width: 600px) 100vw, 50vw\">","tip":"🔍 Используй `<picture>` для смены формата (WebP).","quiz":141},
+        {title:"Viewport Meta",theory:"📱 Обязательный тег для мобильных. Задаёт ширину и масштаб.",example:"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">","tip":"⚠️ Без него сайт будет мелким на телефонах.","quiz":142},
+        {title:"Медиа-запросы",theory:"📐 `@media` меняет стили под размер экрана. Основа адаптивности.",example:"@media (max-width: 768px) {\n  .grid { grid-template-columns: 1fr; }\n}","tip":"💡 Mobile First: пиши от малого к большому.","quiz":143},
+        {title:"Flexbox углублённо",theory:"↔️ Одномерная раскладка. `justify-content`, `align-items`, `flex-wrap`, `gap`.",example:".container { display: flex; gap: 1rem; justify-content: space-between; }","tip":"🔍 `flex: 1` растягивает элемент на свободное место.","quiz":144},
+        {title:"Grid углублённо",theory:"🌐 Двумерная сетка. `grid-template-columns/rows`, `fr`, `auto-fit`.",example:".grid { display: grid; grid-template-columns: repeat(3, 1fr); }","tip":"💡 `repeat(auto-fit, minmax(200px, 1fr))` — магия адаптивности.","quiz":145},
+        {title:"CSS переменные",theory:"📦 `--name` в `:root`. Меняют значения глобально или локально.",example":":root { --p: #0f0; }\n.btn { color: var(--p); }","tip":"🔧 Используй для темной/светлой темы.","quiz":146},
+            {title:"Пользовательские свойства",theory:"📦 То же, что CSS переменные, но с динамикой через JS.",example:"el.style.setProperty('--size', '20px');","tip":"💡 Можно менять в рантайме.","quiz":147},
+            {title:"Анимации @keyframes",theory:"🎬 Сложные сценарии движения. `animation: name duration easing fill-mode`.",example":"@keyframes slide { to { transform: translateY(-20px); } }\n.box { animation: slide 1s ease; }","tip":"🔍 `animation-fill-mode: forwards` сохраняет финальное состояние.","quiz":148},
+                {title:"Переходы Transitions",theory:"🌊 Плавное изменение свойств при hover/focus. `transition: свойство время функция`.",example:".btn { transition: background 0.2s ease; }\n.btn:hover { background: blue; }","tip":"⚠️ Анимируй `transform` и `opacity`, не `width/margin`.","quiz":149},
+
+                // === 🚀 API & Tools (150-199) ===
+                {title:"Git основы",theory:"📦 Система контроля версий. `init`, `add`, `commit`, `push`.",example:"git init\ngit add .\ngit commit -m \"init\"\ngit push","tip":"💡 Коммить логически, не весь проект сразу.","quiz":150},
+                {title:"Ветвление (Branching)",theory:"🌿 Изолированная линия разработки. `branch`, `checkout`, `switch`.",example:"git branch feature\ngit checkout feature","tip":"🔍 `git checkout -b new` создаёт и переключает.","quiz":151},
+                {title:"Merge и Rebase",theory:"🔗 `merge` объединяет, сохраняя историю. `rebase` переписывает историю линейно.",example:"git merge feature\ngit rebase main","tip":"⚠️ `rebase` нельзя на общих ветках.","quiz":152},
+                {title:"GitHub Workflow",theory:"☁️ Хостинг репозиториев. `clone`, `fork`, `pull request`.",example:"git clone <url>\ngit pull origin main","tip":"💡 Форк = копия репо в твой аккаунт.","quiz":153},
+                {title:"Pull Requests",theory:"📝 Запрос на слияние ветки. Обсуждение, ревью, CI-проверки перед мержем.",example:"GitHub UI: New Pull Request","tip":"🔍 Всегда описывай, что изменил.","quiz":154},
+                {title:".gitignore",theory:"🚫 Файл с паттернами для исключения из Git.",example:"# .gitignore\nnode_modules/\n.env","tip":"🔍 Уже добавленные файлы нужно сначала удалить из индекса.","quiz":155},
+                {title:"npm основы",theory:"📦 Менеджер пакетов Node.js. `install`, `uninstall`, `run`.",example:"npm install express\nnpm run dev","tip":"💡 `npm i` сокращение от install.","quiz":156},
+                {title:"package.json",theory:"📜 Методанные проекта, зависимости, скрипты.",example":"\"scripts\": {\n  \"start\": \"node server.js\"\n}","tip":"🔍 `npm init -y` создаёт быстро.","quiz":157},
+                {title:"Зависимости",theory:"📦 `dependencies` (нужны в проде), `devDependencies` (только для разработки).",example:"npm install lodash\nnpm install jest --save-dev","tip":"⚠️ `--save` теперь по умолчанию.","quiz":158},
+                {title:"npx",theory:"🛠️ Запуск пакетов без глобальной установки.",example:"npx create-react-app my-app","tip":"💡 Идеален для одноразовых утилит.","quiz":159},
+                {title:"ESLint",theory:"🔍 Линтер: находит ошибки стиля и потенциальные баги.",example:".eslintrc:\n\"rules\": { \"no-unused-vars\": \"error\" }","tip":"🛡️ Настраивай в IDE для авто-проверки.","quiz":160},
+                {title:"Prettier",theory:"💅 Автоматический форматер кода. Единый стиль в команде.",example:".prettierrc:\n\"semi\": true, \"singleQuote\": true","tip":"🔧 Запускай перед коммитом или через плагин.","quiz":161},
+                {title:"Webpack",theory:"📦 Сборщик модулей. Бандлит JS, CSS, картинки.",example:"webpack.config.js:\nentry: './src/index.js'","tip":"🔍 Сложен в настройке, но мощен.","quiz":162},
+                {title:"Vite",theory:"⚡ Современный быстрый сборщик. Нативные ES-модули, мгновенный HMR.",example:"npm create vite@latest my-app","tip":"💡 Заменяет Webpack в 80% новых проектов.","quiz":163},
+                {title:"Babel",theory:"🔄 Транспилятор: переводит новый JS в старый для поддержки легаси-браузеров.",example":"@babel/preset-env","tip":"🔍 Используй с `core-js` для полифилов.","quiz":164},
+                    {title:"TypeScript введение",theory:"📐 JS с типами. Ловит ошибки до запуска. Компилируется в JS.",example:"function add(a: number, b: number): number {\n  return a + b;\n}","tip":"💡 `tsc` компилирует `.ts` в `.js`.","quiz":165},
+                    {title:"TS Interfaces",theory:"📋 Описание формы объекта. Контракт для данных.",example:"interface User {\n  id: number;\n  name: string;\n}","tip":"🔍 `?` делает поле необязательным.","quiz":166},
+                    {title:"TS Generics",theory:"🧩 Универсальные типы. Сохраняют информацию о типе.",example:"function get<T>(arr: T[]): T {\n  return arr[0];\n}","tip":"💡 `<T>` — параметр для типа.","quiz":167},
+                    {title:"React основы",theory:"⚛️ Библиотека UI. Компонентный подход, виртуальный DOM.",example:"function App() {\n  return <h1>Hello React</h1>;\n}","tip":"🔍 Чистые функции → одинаковый вывод.","quiz":168},
+                    {title:"JSX синтаксис",theory:"📝 HTML внутри JS. Компилируется в `React.createElement`.",example:"<div className=\"box\">Текст</div>","tip":"⚠️ `className` вместо `class`, `htmlFor` вместо `for`.","quiz":169},
+                    {title:"Компоненты",theory:"🧱 Переиспользуемые блоки UI. Функциональные и классовые.",example:"const Header = () => <header>Logo</header>;","tip":"💡 Называй с большой буквы.","quiz":170},
+                    {title:"Props",theory:"📥 Передача данных от родителя к потомку. Только для чтения.",example:"<Card title=\"News\" />","tip":"🔍 `props.title` внутри компонента.","quiz":171},
+                    {title:"State (useState)",theory:"🔄 Данные, которые меняют интерфейс. Перезапускают рендер.",example:"const [count, setCount] = useState(0);","tip":"⚠️ Не меняй напрямую: `count++` ❌","quiz":172},
+                    {title:"Effects (useEffect)",theory:"⏱️ Побочные эффекты: запросы, таймеры, подписки. Зависит от массива зависимостей.",example:"useEffect(() => {\n  document.title = `Count: ${count}`;\n}, [count]);","tip":"🔍 Пустой `[]` = один раз.","quiz":173},
+                    {title:"Context API",theory:"🌍 Глобальное состояние без prop drilling.",example:"const ThemeCtx = createContext();\n<ThemeCtx.Provider value=\"dark\">","tip":"💡 Идеален для тем, языка, авторизации.","quiz":174},
+                    {title:"Роутинг",theory:"🗺️ Навигация без перезагрузки. `react-router-dom`.",example:"<Routes><Route path=\"/\" element={<Home />} /></Routes>","tip":"🔍 `useNavigate()` для программного перехода.","quiz":175},
+                    {title:"Node.js введение",theory:"🖥️ Среда выполнения JS вне браузера. Асинхронный, событийный.",example:"console.log(process.version);","tip":"💡 Однопоточный, но неблокирующий.","quiz":176},
+                    {title:"Express.js",theory:"🚀 Минималистичный фреймворк для API и серверов.",example:"app.get('/', (req, res) => res.send('Hi'));","tip":"🔍 `req` — запрос, `res` — ответ.","quiz":177},
+                    {title:"REST API дизайн",theory:"🌐 Архитектура: ресурсы через URL, методы через глаголы. Stateless.",example:"GET /users/1\nPOST /users\nPUT /users/1","tip":"💡 Коды статусов: 200, 404, 500.","quiz":178},
+                    {title:"Middleware",theory:"🛣️ Промежуточные функции. Логи, парсинг, проверка прав.",example:"app.use(express.json());","tip":"🔍 Порядок важен! Выполняются сверху вниз.","quiz":179},
+                    {title:"Базы данных основы",theory:"🗄️ Хранение данных. SQL (таблицы) vs NoSQL (документы).",example:"SELECT * FROM users WHERE active = 1;","tip":"💡 Реляционные лучше для связей.","quiz":180},
+                    {title:"SQL запросы",theory:"📊 `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `JOIN`.",example:"INSERT INTO users (name) VALUES ('Alex');","tip":"🔍 Всегда фильтруй `WHERE`, иначе затронешь всё.","quiz":181},
+                    {title:"SQLite / PostgreSQL",theory:"🐘 SQLite — файл, для тестов. PostgreSQL — сервер, для прода.",example:"const db = require('sqlite3').Database('data.db');","tip":"💡 `better-sqlite3` быстрее стандартного.","quiz":182},
+                    {title:"Аутентификация (JWT)",theory:"🔑 JSON Web Token. Подписанный объект, передаётся в заголовке.",example":"Authorization: Bearer <token>","tip":"⚠️ Не храни секреты на клиенте.","quiz":183},
+                        {title:"CORS",theory:"🛡️ Политика безопасности. Запрещает запросы с других доменов без разрешения.",example:"Access-Control-Allow-Origin: *","tip":"🔍 Настраивай на сервере.","quiz":184},
+                        {title:"HTTPS / SSL",theory:"🔒 Шифрование трафика. Обязательно для прода.",example:"Nginx: ssl_certificate /path/cert.pem;","tip":"💡 Let's Encrypt даёт бесплатные сертификаты.","quiz":185},
+                        {title:"Переменные окружения",theory:"🌍 `.env` файл для секретов. Не коммить в Git!",example:"require('dotenv').config();\nprocess.env.PORT","tip":"🔍 `dotenv` загружает их в `process.env`.","quiz":186},
+                        {title:"Тестирование (Jest)",theory:"🧪 Автоматические проверки кода. Unit, Integration.",example:"test('sum', () => {\n  expect(sum(1,2)).toBe(3);\n});","tip":"💡 `expect` + матчеры.","quiz":187},
+                        {title:"CI/CD",theory:"🤖 Continuous Integration/Delivery. Авто-тесты, линт, деплой.",example:".github/workflows/ci.yml","tip":"🔍 Ловит баги до мержа.","quiz":188},
+                        {title:"Docker основы",theory:"📦 Контейнеры. Изоляция зависимостей. Одинаково везде.",example:"FROM node:18\nCMD [\"node\", \"server.js\"]","tip":"💡 Легче виртуальных машин.","quiz":189},
+                        {title:"Деплой (Vercel/Netlify)",theory:"☁️ Хостинг фронтенда. Git push → авто-деплой.",example:"vercel --prod","tip":"🔍 Бесплатно для личных проектов.","quiz":190},
+                        {title:"Serverless",theory:"☁️ Выполнение кода без управления сервером. Платёж за время.",example:"exports.handler = async (event) => {}","tip":"💡 Холодный старт может замедлять.","quiz":191},
+                        {title:"Безопасность API",theory:"🔐 Валидация, санитайзинг, rate limit, HTTPS. Не доверяй клиенту.",example:"zod/schema validation","tip":"🔍 Проверяй всё на сервере.","quiz":192},
+                        {title:"Rate Limiting",theory:"📉 Ограничение запросов. Защита от брутфорса.",example:"express-rate-limit","tip":"💡 Возвращай 429 Too Many Requests.","quiz":193},
+                        {title:"Кэширование",theory:"💾 Сохранение результатов. Redis, CDN, браузер.",example:"Cache-Control: max-age=3600","tip":"🔍 Инвалидация кэша — сложная тема.","quiz":194},
+                        {title:"Мониторинг",theory:"📊 Логи, метрики, алерты. Sentry, Prometheus, Grafana.",example:"console.error(new Error('fail'));","tip":"💡 Отслеживай LCP, FID, CLS.","quiz":195},
+                        {title:"DevTools отладка",theory:"🐞 Вкладки Elements, Console, Network, Application.",example:"debugger; // Остановит выполнение","tip":"🔍 `console.table()` для массивов объектов.","quiz":196},
+                        {title:"Оптимизация скорости",theory:"⚡ Минификация, сжатие, lazy load, CDN.",example:"<img loading=\"lazy\">","tip":"💡 Убирай неиспользуемый код (tree shaking).","quiz":197},
+                        {title:"SEO основы",theory:"🔍 Оптимизация для поиска. Мета-теги, семантика, скорость, контент.",example:"<meta name=\"description\" content=\"...\">","tip":"🔍 Контент > Техника.","quiz":198},
+                        {title:"Итоговый проект",theory:"🏁 Собери всё вместе: фронт + бэк + БД + деплой. Практика решает!",example:"1. Идея 2. Прототип 3. Код 4. Тесты 5. Деплой","tip":"💡 Не бойся ошибок, бойся не начать.","quiz":199}
+                    ];
+        const sections = [
+            { name: "HTML", start: 0, count: 25, topics: topics.html },
+            { name: "CSS", start: 25, count: 25, topics: topics.css },
+            { name: "JavaScript", start: 50, count: 50, topics: topics.js },
+            { name: "Advanced", start: 100, count: 50, topics: topics.adv },
+            { name: "Tools & API", start: 150, count: 50, topics: topics.tools }
+        ];
+
     }
-    function renderLessons() { const w=getEl('lessons-grouped-wrapper'); w.innerHTML=''; [{n:'🌐 HTML & CSS',s:0,e:50},{n:'⚡ JS Логика',s:50,e:100},{n:'🧩 Advanced',s:100,e:150},{n:'🚀 API',s:150,e:200}].forEach(t=>{const s=document.createElement('div');s.className='topic-section';s.innerHTML=`<div class="topic-title">${t.n}</div><div class="lessons-row"></div>`;const r=s.lastChild;for(let i=t.s;i<t.e;i++){if(!lessonsDB[i])continue;const c=document.createElement('div');c.className='lesson-card';c.innerHTML=`<div class="lesson-num">Урок ${i-t.s+1}</div><h4>${lessonsDB[i].title}</h4>`;c.onclick=()=>openLesson(i);r.appendChild(c);}w.appendChild(s);}); }
-    window.openLesson = i => { const l=lessonsDB[i]; getEl('lesson-viewer').innerHTML=`<h2>📘 ${l.title}</h2><p>${l.theory.replace(/\n/g,'<br>')}</p><div class="code-block">${l.example.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div><div class="tip-box">${l.tip}</div><div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;"><button class="auth-btn" onclick="startQuiz(${i})">🚀 Уровень ${i+1}</button><button class="auth-btn" style="background:var(--gray);color:var(--light);" onclick="getEl('lesson-modal').classList.remove('active')">← Назад</button></div>`; getEl('lesson-modal').classList.add('active'); };
+
+    window.openLesson = i => { const l = lessonsDB[i]; if(!l) return; getEl('lesson-viewer').innerHTML = `<h2>📘 ${l.title}</h2><p style="white-space:pre-wrap">${l.theory}</p><div class="code-block">${l.example.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div><div class="tip-box">${l.tip}</div><div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;"><button class="auth-btn" onclick="startQuiz(${i})">🚀 К уровню ${i+1}</button><button class="auth-btn" style="background:var(--gray);color:#fff;" onclick="getEl('lesson-modal').classList.remove('active')">← Назад</button></div>`; getEl('lesson-modal').classList.add('active'); };
     window.startQuiz = i => { getEl('lesson-modal').classList.remove('active'); openQuiz(i); };
 
-    // === ВИКТОРИНА ===
+    async function saveProgress() { if(user?.isGuest) localStorage.setItem('ct_guest_progress',JSON.stringify(done)); else if(user?.token) await fetch(`${API}/progress`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({levels:done})}); updateProgressUI(); renderSnake(); }
+    window.resetProgress = () => { if(confirm('Сбросить прогресс?')){done=new Array(200).fill(false);saveProgress();} };
+    function updateProgressUI() { const c=done.filter(v=>v).length; getEl('progressDisplay').textContent=`${c}/200 пройдено`; }
+    getEl('avatar-upload').addEventListener('change', function(){if(this.files[0]) getEl('upload-btn').style.display='inline-block';});
+    window.handleFileUpload = async () => { if(!user?.token) return; const file=getEl('avatar-upload').files[0]; if(!file) return; getEl('upload-btn').textContent='⏳'; const fd=new FormData(); fd.append('avatar',file); try{const r=await fetch(`${API}/profile/avatar/upload`,{method:'POST',headers:{Authorization:`Bearer ${user.token}`},body:fd}); const d=await r.json(); if(!r.ok) throw new Error(d.error); user.avatar=d.avatar; user.token=d.token; localStorage.setItem('ct_session',JSON.stringify(user)); getEl('profile-avatar-large').src=getEl('user-avatar-small').src=getAvatarURL(d.avatar); getEl('upload-btn').style.display='none'; getEl('upload-btn').textContent='💾 Загрузить'; updateProfileUI(user, true);}catch(e){alert(e.message);getEl('upload-btn').textContent='💾 Загрузить';} };
+    window.changeAvatar = async n => { if(user?.isGuest){user.avatar=n;localStorage.setItem('ct_session',JSON.stringify(user));getEl('user-avatar-small').src=getEl('profile-avatar-large').src=getAvatarURL(n);return;} try{const r=await fetch(`${API}/profile/avatar`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({avatar:n})});if(r.ok){const d=await r.json();user.avatar=d.avatar;user.token=d.token;localStorage.setItem('ct_session',JSON.stringify(user));getEl('user-avatar-small').src=getEl('profile-avatar-large').src=getAvatarURL(n);updateProfileUI(user, true);}}catch{} };
+
     let idx=0, answered=false;
     function openQuiz(i) { idx=i; answered=false; const q=questions[i]; getEl('quiz-title').textContent=`Уровень ${i+1}`; getEl('quiz-question').textContent=q.q; getEl('quiz-options').innerHTML=''; getEl('quiz-feedback').textContent=''; q.opts.forEach((o,j)=>{const b=document.createElement('button');b.className='option-btn';b.textContent=o;b.onclick=()=>checkAnswer(j,q.cor,q.lesson);getEl('quiz-options').appendChild(b);}); getEl('prev-btn').disabled=i===0; getEl('next-btn').disabled=i===199; getEl('quiz-modal').style.display='flex'; }
     window.restartCurrentLevel = () => { answered=false; getEl('quiz-options').innerHTML=''; getEl('quiz-feedback').textContent=''; questions[idx].opts.forEach((o,j)=>{const b=document.createElement('button');b.className='option-btn';b.textContent=o;b.onclick=()=>checkAnswer(j,questions[idx].cor,questions[idx].lesson);getEl('quiz-options').appendChild(b);}); getEl('prev-btn').disabled=idx===0; getEl('next-btn').disabled=idx===199; };
@@ -377,18 +544,32 @@
     window.navigateLevel = d => { let n=idx+d; if(n<0)n=0; if(n>199)n=199; openQuiz(n); };
     function checkAnswer(sel,cor,txt) { if(answered)return; answered=true; queryAll('.option-btn').forEach(b=>b.disabled=true); if(sel===cor){queryAll('.option-btn')[sel].classList.add('correct');getEl('quiz-feedback').textContent=`✅ ${txt}`;getEl('quiz-feedback').style.color='var(--primary)';if(!done[idx]){done[idx]=true;saveProgress();}}else{queryAll('.option-btn')[sel].classList.add('wrong');queryAll('.option-btn')[cor].classList.add('correct');getEl('quiz-feedback').textContent=`❌ ${txt}`;getEl('quiz-feedback').style.color='var(--wrong)';} }
 
-    // === ОТЗЫВЫ ===
-    async function loadReviews() { getEl('reviews-list').innerHTML='<p style="text-align:center;color:#888">Загрузка...</p>'; getEl('review-form-container').innerHTML=user&&!user.isGuest?`<div class="review-form"><textarea id="review-text" class="review-input" placeholder="Отзыв (мин. 10 символов)..."></textarea><div style="display:flex;gap:0.5rem;margin:0.5rem 0;">${[1,2,3,4,5].map(n=>`<button class="star-btn" onclick="setRate(${n})">★</button>`).join('')}</div><button class="auth-btn" onclick="submitReview()" style="width:100%;">Отправить</button></div>`:'<p style="text-align:center;color:#aaa;">Войди, чтобы оставить отзыв.</p>'; try{const r=await fetch(`${API}/reviews`);const d=await r.json();getEl('reviews-list').innerHTML=d.map(x=>`<div class="review-card"><div class="review-header"><img src="${getAvatarURL(x.avatar)}" class="review-avatar"><span class="clickable-user" onclick="viewUserProfile('${x.nickname.replace(/'/g,"\\'")}','${x.avatar}')">@${x.nickname}</span><span style="margin-left:auto;font-size:0.8rem;color:#666;">${new Date(x.created_at).toLocaleDateString('ru-RU')}</span></div><p style="margin:0.5rem 0;">${x.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p><div style="color:#ffd700;font-size:1.1rem;">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</div></div>`).join('')||'<p style="text-align:center;color:#888">Пока нет отзывов.</p>';}catch{} }
+    async function loadReviews() { if(!getEl('reviews-list')) return; getEl('reviews-list').innerHTML='<p style="text-align:center;color:#888">Загрузка...</p>'; if(user && !user.isGuest) { getEl('review-form-container').innerHTML = `<div class="review-form"><textarea id="review-text" class="review-input" placeholder="Отзыв (мин. 10 символов)..."></textarea><div style="display:flex;gap:0.5rem;margin:0.5rem 0;">${[1,2,3,4,5].map(n=>`<button class="star-btn" onclick="setRate(${n})">★</button>`).join('')}</div><button class="auth-btn" onclick="submitReview()" style="width:100%;">Отправить</button></div>`; } else { getEl('review-form-container').innerHTML='<p style="text-align:center;color:#aaa;">Войди, чтобы оставить отзыв.</p>'; } try{const r=await fetch(`${API}/reviews`);const d=await r.json();getEl('reviews-list').innerHTML=d.map(x=>`<div class="review-card"><div class="review-header"><img src="${getAvatarURL(x.avatar)}" class="review-avatar clickable-user" onclick="viewUserProfile('${x.nickname.replace(/'/g,"\\'")}','${x.avatar}')"><span class="clickable-user" onclick="viewUserProfile('${x.nickname.replace(/'/g,"\\'")}','${x.avatar}')">@${x.nickname}</span><span style="margin-left:auto;font-size:0.8rem;color:#666;">${new Date(x.created_at).toLocaleDateString('ru-RU')}</span></div><p style="margin:0.5rem 0;">${x.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p><div style="color:#ffd700;font-size:1.1rem;">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</div></div>`).join('')||'<p style="text-align:center;color:#888">Пока нет отзывов.</p>';}catch{} }
     async function loadTopReviews() { const w=getEl('home-reviews-list'); if(!w)return; try{const r=await fetch(`${API}/reviews/top`);const d=await r.json();w.innerHTML=`<div class="reviews-grid">${d.map(x=>`<div class="benefit-card" style="border-left:3px solid var(--accent);text-align:left;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><strong class="clickable-user" onclick="viewUserProfile('${x.nickname.replace(/'/g,"\\'")}','${x.avatar}')">@${x.nickname}</strong><span style="color:#ffd700;">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</span></div><p style="margin:0;color:#aaa;font-size:0.9rem;">${x.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p></div>`).join('')}</div>`;}catch{} }
     let rate=0; window.setRate=n=>{rate=n;queryAll('.star-btn').forEach(b=>b.classList.toggle('active',parseInt(b.textContent)===n));};
-    window.submitReview=async()=>{if(!user||user.isGuest)return;const t=getEl('review-text').value.trim();if(t.length<10)return alert('Минимум 10 символов');if(rate<1)return alert('Выбери оценку');try{await fetch(`${API}/reviews`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({text:t,rating:rate})});getEl('review-text').value='';rate=0;queryAll('.star-btn').forEach(b=>b.classList.remove('active'));loadReviews();loadTopReviews();}catch{alert('Ошибка отправки');}};
-
-    // === АДМИНКА ===
-    async function loadAdminData() { if(!user?.isAdmin)return; getEl('admin-stats').innerHTML='<p style="color:#888">Загрузка...</p>'; getEl('admin-users').innerHTML='<p style="color:#888">Загрузка...</p>'; getEl('admin-reviews').innerHTML='<p style="color:#888">Загрузка...</p>'; try{const[s,u,r]=await Promise.all([fetch(`${API}/admin/stats`,{headers:{Authorization:`Bearer ${user.token}`}}),fetch(`${API}/admin/users`,{headers:{Authorization:`Bearer ${user.token}`}}),fetch(`${API}/admin/reviews`,{headers:{Authorization:`Bearer ${user.token}`}})]); if(s.ok){const d=await s.json();getEl('admin-stats').innerHTML=`<div class="stat-box"><div class="value">${d.users}</div><div class="label">Юзеры</div></div><div class="stat-box"><div class="value">${d.reviews}</div><div class="label">Отзывы</div></div><div class="stat-box"><div class="value">${d.avgRating}⭐</div><div class="label">Рейтинг</div></div>`;} if(u.ok){const d=await u.json();getEl('admin-users').innerHTML=`<table class="admin-table"><tr><th>Аватар</th><th>Ник</th><th>Email</th><th>Прогресс</th><th>Статус</th><th>Действия</th></tr>${d.map(x=>`<tr><td><img src="${getAvatarURL(x.avatar)}" style="width:30px;height:30px;border-radius:50%;"></td><td>@${x.nickname}</td><td>${x.email}</td><td>${x.completed}/200</td><td class="${x.is_banned?'status-ban':'status-active'}">${x.is_banned?'Заблокирован':'Активен'}</td><td><button class="admin-btn btn-reset" onclick="resetUser(${x.id})">🔄 Сброс</button> <button class="admin-btn btn-ban" onclick="banUser(${x.id})">${x.is_banned?'Разблок.':'Бан'}</button> <button class="admin-btn" style="background:#ff9900;color:#000;" onclick="resetPass(${x.id})">🔑 Пароль</button></td></tr>`).join('')}</table>`;} if(r.ok){const d=await r.json();getEl('admin-reviews').innerHTML=`<table class="admin-table"><tr><th>Автор</th><th>Текст</th><th>Действие</th></tr>${d.map(x=>`<tr><td>@${x.nickname}</td><td>${x.text.substring(0,40)}...</td><td><button class="admin-btn" style="background:var(--wrong);color:#fff;" onclick="delReview(${x.id})">🗑️</button></td></tr>`).join('')}</table>`;}}catch{} }
+    window.submitReview=async()=>{if(!user || !user.token) return alert('Пожалуйста, войдите в аккаунт');const t=getEl('review-text').value.trim();if(t.length<10) return alert('Минимум 10 символов');if(rate<1) return alert('Выбери оценку');try{const r = await fetch(`${API}/reviews`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({text:t,rating:rate})});if(!r.ok) { const d = await r.json(); throw new Error(d.error); }getEl('review-text').value='';rate=0;queryAll('.star-btn').forEach(b=>b.classList.remove('active'));loadReviews();loadTopReviews();}catch{alert('Ошибка отправки');}};
+    async function loadAdminData() { if(!user?.isAdmin)return; getEl('admin-stats').innerHTML='<p style="color:#888">Загрузка...</p>'; getEl('admin-users').innerHTML='<p style="color:#888">Загрузка...</p>'; getEl('admin-reviews').innerHTML='<p style="color:#888">Загрузка...</p>'; try{const[s,u,r]=await Promise.all([fetch(`${API}/admin/stats`,{headers:{Authorization:`Bearer ${user.token}`}}),fetch(`${API}/admin/users`,{headers:{Authorization:`Bearer ${user.token}`}}),fetch(`${API}/admin/reviews`,{headers:{Authorization:`Bearer ${user.token}`}})]); if(s.ok){const d=await s.json();getEl('admin-stats').innerHTML=`<div class="stat-box"><div class="value">${d.users}</div><div class="label">Юзеры</div></div><div class="stat-box"><div class="value">${d.reviews}</div><div class="label">Отзывы</div></div><div class="stat-box"><div class="value">${d.avgRating}⭐</div><div class="label">Рейтинг</div></div>`;} if(u.ok){const d=await u.json();getEl('admin-users').innerHTML=`<table class="admin-table"><tr><th>ID</th><th>Аватар</th><th>Ник</th><th>Email</th><th>Прогресс</th><th>Статус</th><th>Действия</th></tr>${d.map(x=>`<tr><td style="font-family:monospace;">${x.unique_id}</td><td><img src="${getAvatarURL(x.avatar)}" style="width:30px;height:30px;border-radius:50%;"></td><td>@${x.nickname}</td><td>${x.email}</td><td>${x.completed}/200</td><td class="${x.is_banned?'status-ban':'status-active'}">${x.is_banned?'Заблокирован':'Активен'}</td><td><button class="admin-btn btn-reset" onclick="resetUser(${x.id})">🔄 Сброс</button> <button class="admin-btn btn-ban" onclick="banUser(${x.id})">${x.is_banned?'Разблок.':'Бан'}</button> <button class="admin-btn" style="background:#ff9900;color:#000;" onclick="resetPass(${x.id})">🔑</button></td></tr>`).join('')}</table>`;} if(r.ok){const d=await r.json();getEl('admin-reviews').innerHTML=`<table class="admin-table"><tr><th>Автор</th><th>Текст</th><th>Действие</th></tr>${d.map(x=>`<tr><td>@${x.nickname}</td><td>${x.text.substring(0,40)}...</td><td><button class="admin-btn" style="background:var(--wrong);color:#fff;" onclick="delReview(${x.id})">🗑️</button></td></tr>`).join('')}</table>`;}}catch{} }
     window.banUser=async id=>{if(!confirm('Изменить статус блокировки?'))return;await fetch(`${API}/admin/users/${id}/ban`,{method:'POST',headers:{Authorization:`Bearer ${user.token}`}});loadAdminData();};
     window.resetUser=async id=>{if(!confirm('Сбросить прогресс пользователя?'))return;await fetch(`${API}/admin/users/${id}/reset`,{method:'POST',headers:{Authorization:`Bearer ${user.token}`}});loadAdminData();};
-    window.resetPass=async id=>{if(!confirm('Сбросить пароль пользователя? Текущий пароль будет утерян.'))return;try{const r=await fetch(`${API}/admin/users/${id}/reset-password`,{method:'POST',headers:{Authorization:`Bearer ${user.token}`}});const d=await r.json();if(d.success) alert(`✅ Временный пароль: ${d.tempPassword}\nОтправьте его пользователю. При следующем входе он сможет его сменить.`);}catch{alert('Ошибка');}};
+    window.resetPass=async id=>{if(!confirm('Сбросить пароль?'))return;try{const r=await fetch(`${API}/admin/users/${id}/reset-password`,{method:'POST',headers:{Authorization:`Bearer ${user.token}`}});const d=await r.json();if(d.success) alert(`🔑 Временный пароль: ${d.tempPassword}`);}catch{alert('Ошибка');}};
     window.delReview=async id=>{if(!confirm('Удалить отзыв?'))return;await fetch(`${API}/admin/reviews/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${user.token}`}});loadAdminData();loadReviews();loadTopReviews();};
+
+    window.openChat = async () => { if(!user?.token) return openAuth(); getEl('chatPanel').classList.add('open'); await loadFriendsChat(); getEl('chatContent').innerHTML = '<div class="chat-placeholder">Выберите друга для начала переписки</div>'; getEl('chatInputBox').style.display = 'none'; };
+    window.closeChat = () => { getEl('chatPanel').classList.remove('open'); clearInterval(chatPoll); chatTarget=null; };
+    async function loadFriendsChat() { try { const r=await fetch(`${API}/friends/list`,{headers:{Authorization:`Bearer ${user.token}`}}); friends=(await r.json()).friends; renderFriendsChatList(); } catch {} }
+    function renderFriendsChatList() { let h = ''; if(friends.length===0) h = '<p style="text-align:center;color:#888;">Нет друзей</p>'; else h = friends.map(f => `<div class="friend-item" onclick="openChatWith(${f.id},'${f.nickname.replace(/'/g,"\\'")}')"><img src="${getAvatarURL(f.avatar)}"><div><div style="font-weight:bold;">@${f.nickname}</div></div></div>`).join(''); getEl('chatContent').innerHTML = h; }
+    window.openChatWith = (id, nick) => { chatTarget = {id, nick}; getEl('chatInputBox').style.display = 'flex'; loadMessages(); chatPoll = setInterval(loadMessages, 2000); };
+    async function loadMessages() { if(!chatTarget) return; try { const r = await fetch(`${API}/messages/${chatTarget.id}`,{headers:{Authorization:`Bearer ${user.token}`}}); const m = await r.json();
+        const content = getEl('chatContent');
+        content.innerHTML = `<div style="padding:8px;background:#17212b;border-radius:20px;text-align:center;font-size:0.8rem;margin:0 auto 10px;width:fit-color;">💬 Чат с @${chatTarget.nick}</div>` +
+            m.map(msg => {
+                const isSent = msg.sender_id === user.id;
+                const time = new Date(msg.created_at).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+                return `<div class="msg-bubble ${isSent?'msg-sent':'msg-received'}">${msg.text}<span class="msg-time">${time}</span></div>`;
+            }).join('');
+        content.scrollTop = content.scrollHeight;
+    } catch {} }
+    window.sendMsg = async () => { const t = getEl('msgInput').value.trim(); if(!t || !chatTarget) return; try { await fetch(`${API}/messages/send`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${user.token}`},body:JSON.stringify({receiverId:chatTarget.id,text:t})}); getEl('msgInput').value=''; loadMessages(); } catch(e) { alert(e.message); } };
 </script>
 </body>
 </html>
